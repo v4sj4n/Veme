@@ -326,6 +326,12 @@ export class FloatingDock {
         }
     }
 
+    // Pour windows into the visible icon, or off the screen edge while hidden.
+    lampY(icon) {
+        const m = Main.layoutManager.primaryMonitor;
+        return this._shown || !m ? icon.y : m.y + m.height;
+    }
+
     syncVisibility() {
         if (this._destroyed) return;
         if (this._hideId) {

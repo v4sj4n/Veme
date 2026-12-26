@@ -1,5 +1,6 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -36,8 +37,12 @@ export default class VemePreferences extends ExtensionPreferences {
         spin(dock, 'magnification', 'Magnification (%)', 2, 'Icons grow gradually as the pointer approaches. Set to zero to disable.');
         toggle(dock, 'show-trash', 'Show Trash at the end');
         toggle(dock, 'click-minimize', 'Click the focused app to minimize');
-        toggle(dock, 'minimize-animation', 'Animate windows toward their icons',
-            'Uses the GNOME minimize and restore transitions');
+        const animate = toggle(dock, 'minimize-animation', 'Animate windows toward their icons');
+        const lamp = toggle(dock, 'lamp-effect', 'Lamp effect',
+            'Pour windows into the dock. Turn off for the plain GNOME animation');
+        const duration = spin(dock, 'lamp-duration', 'Lamp duration (ms)', 10);
+        animate.bind_property('active', lamp, 'sensitive', GObject.BindingFlags.SYNC_CREATE);
+        settings.bind('lamp-effect', duration, 'sensitive', Gio.SettingsBindFlags.GET);
 
         const notifications = group('Notifications');
         spin(notifications, 'banner-top', 'Gap below the top bar (px)', 1);
@@ -52,6 +57,6 @@ export default class VemePreferences extends ExtensionPreferences {
         notifications.add(preview);
 
         const controls = group('Pointer');
-        toggle(controls, 'hand-cursor', 'Use a hand cursor', 'Applies to app icons, the dock and GNOME Shell buttons');
+        toggle(controls, 'hand-cursor', 'Use a hand cursor', 'Applies to the dock, GNOME Shell and buttons in GTK apps. Reopen apps to update them');
     }
 }

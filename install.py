@@ -14,7 +14,27 @@ from gi.repository import Gio
 ROOT = Path(__file__).resolve().parent
 UUID = json.loads((ROOT / "metadata.json").read_text())["uuid"]
 EXTENSION = Path.home() / ".local/share/gnome-shell/extensions" / UUID
-GTK_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "gtk-4.0"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+GTK_DIR = CONFIG / "gtk-4.0"
+MODULES = Path.home() / ".local/lib/veme/gio-modules"
+ENVIRONMENT = CONFIG / "environment.d/60-veme.conf"
+
+
+def install_pointer():
+    """Build the GIO module that gives GTK buttons a hand cursor."""
+    if not shutil.which("cc") or not shutil.which("pkg-config"):
+        print("Skipped hand cursors in GTK apps: install a C compiler and pkg-config.")
+        return
+    flags = subprocess.run(["pkg-config", "--cflags", "--libs", "gio-2.0"],
+                           check=True, capture_output=True, text=True).stdout.split()
+    MODULES.mkdir(parents=True, exist_ok=True)
+    # Replace the file in one step because running apps have the old one mapped.
+    built = MODULES / "libvemepointer.so.new"
+    subprocess.run(["cc", "-O2", "-shared", "-fPIC", str(ROOT / "pointer.c"), "-o", str(built), *flags],
+                   check=True)
+    built.replace(MODULES / "libvemepointer.so")
+    ENVIRONMENT.parent.mkdir(parents=True, exist_ok=True)
+    ENVIRONMENT.write_text(f"GIO_EXTRA_MODULES={MODULES}${{GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}}\n")
 
 
 def main():
@@ -37,7 +57,7 @@ def main():
     for schema in (ROOT / "schemas").glob("*.gschema.xml"):
         shutil.copyfile(schema, schemas / schema.name)
     subprocess.run(["glib-compile-schemas", "--strict", str(schemas)], check=True)
-    for name in ("metadata.json", "extension.js", "dock.js", "prefs.js"):
+    for name in ("metadata.json", "extension.js", "dock.js", "lamp.js", "prefs.js"):
         shutil.copyfile(ROOT / name, EXTENSION / name)
     print(f"Installed {UUID} in {EXTENSION}")
     if args.stage_only:
@@ -46,6 +66,7 @@ def main():
     interface = Gio.Settings.new("org.gnome.desktop.interface")
     interface.set_string("font-name", "Cantarell 11")
     if args.gtk:
+        install_pointer()
         GTK_DIR.mkdir(parents=True, exist_ok=True)
         for path, target in links.items():
             if not path.is_symlink():

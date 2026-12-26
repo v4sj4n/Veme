@@ -7,6 +7,8 @@
     <key name="show-trash" type="b"><default>true</default></key>
     <key name="click-minimize" type="b"><default>true</default></key>
     <key name="minimize-animation" type="b"><default>true</default></key>
+    <key name="lamp-effect" type="b"><default>true</default></key>
+    <key name="lamp-duration" type="i"><range min="150" max="1500"/><default>500</default></key>
     <key name="hand-cursor" type="b"><default>true</default></key>
     <key name="banner-top" type="i"><range min="0" max="100"/><default>10</default></key>
     <key name="banner-right" type="i"><range min="0" max="100"/><default>10</default></key>

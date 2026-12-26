@@ -6,6 +6,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Urgency} from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {FloatingDock} from './dock.js';
+import {Lamp} from './lamp.js';
 
 const THEME_PATH = GLib.build_filenamev([GLib.get_home_dir(), '.local', 'share',
     'themes', 'Veme', 'gnome-shell', 'gnome-shell.css']);
@@ -76,6 +77,7 @@ export default class VemeExtension extends Extension {
         this._loaded = this._grid.connect('view-loaded', () => this._appPointers());
         this._appPointers();
         this._dock = new FloatingDock(settings);
+        this._lamp = new Lamp(settings, this._dock);
         this._changed = settings.connect('changed', (_, key) => {
             if (key === 'hand-cursor') {
                 this._hand = settings.get_boolean(key);
@@ -212,6 +214,8 @@ export default class VemeExtension extends Extension {
         this._grid.disconnect(this._loaded);
         global.stage.disconnect(this._events);
         this._resetPointers();
+        this._lamp.destroy();
+        this._lamp = null;
         this._dock.destroy();
         this._dock = null;
         this._bin.disconnect(this._added);

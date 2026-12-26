@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build Veme, a Material 3 dark theme for GNOME Shell and GTK."""
 
+import base64
 import os
 import re
 import gi
@@ -613,6 +614,53 @@ stage { font-family: Cantarell, sans-serif; }
 .overview-tile:focus { box-shadow: inset 0 0 0 2px #cbbaff; }
 """
 
+# Name, normal color, hover color, and a symbol drawn on a 14 px grid.
+CONTROLS = (
+    ("close", "#ff5f57", "#ff817b", "M4.5 4.5l5 5m0-5l-5 5"),
+    ("minimize", "#ff9f0a", "#ffb642", "M4 7h6"),
+    ("maximize", "#28c840", "#53db68", "M4.5 4.5h5v5h-5z"),
+)
+
+
+def control_svg(path: str) -> str:
+    """Draw a symbol at twice its display size so it stays sharp on HiDPI."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 14 14">'
+            f'<path d="{path}" fill="none" stroke="#271d22" stroke-width="1.4" '
+            'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def window_controls(gtk4: bool) -> str:
+    """Keep the same light and glyph geometry on GTK 3 and GTK 4."""
+    rules = []
+    for action, normal, hover, path in CONTROLS:
+        # GTK 4 reads this file through symlinks, so inline the image there.
+        # GTK 3 draws nothing for inline images and needs a file instead.
+        icon = f"{action}.svg"
+        if gtk4:
+            icon = "data:image/svg+xml;base64," + base64.b64encode(control_svg(path).encode()).decode()
+        button = f"windowcontrols > button.{action}" if gtk4 else f"headerbar button.titlebutton.{action}"
+        target = " > image" if gtk4 else ""
+        highlight = f"{button}:hover{target}"
+        if gtk4:
+            highlight += f",\n{button}:focus-visible{target}"
+        rules.append(f"""
+{button}{target} {{
+  background-image: radial-gradient(circle, {normal} 5.75px, transparent 6.75px);
+}}
+
+{highlight} {{
+  color: transparent;
+  background-color: transparent;
+  background-image: url("{icon}"),
+                    radial-gradient(circle, {hover} 5.75px, transparent 6.75px);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+}}
+""")
+    return "".join(rules)
+
+
 GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -800,26 +848,70 @@ windowcontrols > button > image {
   -gtk-icon-size: 10px;
   -gtk-icon-shadow: none;
 }
-
-windowcontrols > button.close > image {
-  background-image: radial-gradient(circle, #ff5f57 5.75px, transparent 6.75px);
-}
-
-windowcontrols > button.minimize > image {
-  background-image: radial-gradient(circle, #ff9f0a 5.75px, transparent 6.75px);
-}
-
-windowcontrols > button.maximize > image {
-  background-image: radial-gradient(circle, #28c840 5.75px, transparent 6.75px);
-}
-
-windowcontrols > button:hover > image {
-  color: transparent;
-  filter: brightness(1.12);
-}
-
+""" + window_controls(gtk4=True) + """
 windowcontrols > button:active > image {
   filter: brightness(0.75);
+}
+"""
+
+# Apps without libadwaita ignore its color variables, so color GTK's default theme.
+GTK4_BASE_CSS = """/* Veme base for GTK 4 apps without libadwaita */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+@import url("../gtk-4.0/gtk.css");
+
+window.background,
+headerbar,
+.titlebar:not(.default-decoration) {
+  background-color: #100e14;
+  background-image: none;
+  color: #ebe6f3;
+}
+
+headerbar {
+  border-bottom: 1px solid rgba(232, 222, 255, 0.08);
+  box-shadow: none;
+}
+
+windowcontrols {
+  border-spacing: 3px;
+}
+
+.view,
+list,
+listview,
+columnview,
+textview text {
+  background-color: #15131a;
+  color: #ebe6f3;
+}
+
+entry,
+spinbutton {
+  background-color: #19171e;
+  border-color: rgba(232, 222, 255, 0.09);
+  color: #ebe6f3;
+}
+
+popover > contents,
+popover > arrow {
+  background-color: #201d27;
+  border-color: rgba(232, 222, 255, 0.08);
+}
+
+button.text-button {
+  background-image: none;
+  background-color: rgba(232, 222, 255, 0.06);
+  border-color: rgba(232, 222, 255, 0.08);
+  color: #ebe6f3;
+}
+
+button.text-button:hover {
+  background-color: rgba(232, 222, 255, 0.11);
+}
+
+button.text-button:active,
+button.text-button:checked {
+  background-color: rgba(232, 222, 255, 0.15);
 }
 """
 
@@ -937,27 +1029,7 @@ headerbar button.titlebutton.close {
 headerbar button.titlebutton.maximize:last-child {
   margin-right: 10px;
 }
-
-headerbar button.titlebutton.close {
-  background-image: radial-gradient(circle, #ff5f57 5.75px, transparent 6.75px);
-}
-
-headerbar button.titlebutton.minimize {
-  background-image: radial-gradient(circle, #ff9f0a 5.75px, transparent 6.75px);
-}
-
-headerbar button.titlebutton.maximize {
-  background-image: radial-gradient(circle, #28c840 5.75px, transparent 6.75px);
-}
-
-headerbar button.titlebutton.minimize:hover,
-headerbar button.titlebutton.maximize:hover,
-headerbar button.titlebutton.close:hover {
-  color: transparent;
-  background-color: transparent;
-  opacity: 0.85;
-}
-"""
+""" + window_controls(gtk4=False)
 
 
 def main() -> None:
@@ -1006,6 +1078,19 @@ def main() -> None:
     if os.path.lexists(gtk3_dark):
         os.unlink(gtk3_dark)
     os.symlink("gtk.css", gtk3_dark)
+
+    for action, _, _, path in CONTROLS:
+        with open(os.path.join(GTK3_DIR, f"{action}.svg"), "w", encoding="utf-8") as f:
+            f.write(control_svg(path))
+
+    # Apps without libadwaita load the selected theme instead of GTK's default,
+    # so it must import the default. GTK prefers this folder over gtk-4.0, which
+    # is also linked as the user stylesheet and must not reset libadwaita.
+    base_dir = os.path.join(THEME_DIR, "gtk-4.2")
+    os.makedirs(base_dir, exist_ok=True)
+    for name in ("gtk.css", "gtk-dark.css"):
+        with open(os.path.join(base_dir, name), "w", encoding="utf-8") as f:
+            f.write(GTK4_BASE_CSS)
 
     index_theme = f"""[Desktop Entry]
 Type=X-GNOME-Metatheme
