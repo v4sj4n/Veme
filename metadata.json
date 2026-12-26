@@ -1,0 +1,11 @@
+{
+  "uuid": "veme@v4sj4n",
+  "name": "Veme",
+  "description": "Veme is a Material 3–inspired dark theme for GNOME with compact notifications, a magnifying dock and hand cursors. The matching GTK theme adds red, orange and green window controls.",
+  "shell-version": [
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.veme",
+  "version": 3,
+  "url": "https://github.com/v4sj4n/Veme"
+}
