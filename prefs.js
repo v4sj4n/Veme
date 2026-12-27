@@ -56,6 +56,10 @@ export default class VemePreferences extends ExtensionPreferences {
         Gio.SubprocessFlags.NONE));
         notifications.add(preview);
 
+        const topBar = group('Top bar');
+        spin(topBar, 'status-area-spacing', 'Status icon spacing (px)', 1,
+            'Horizontal padding around each indicator in the top-right pills');
+
         const controls = group('Pointer');
         toggle(controls, 'hand-cursor', 'Use a hand cursor', 'Applies to the dock, GNOME Shell and buttons in GTK apps. Reopen apps to update them');
     }

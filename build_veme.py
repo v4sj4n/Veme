@@ -17,51 +17,51 @@ SHELL_DIR = os.path.join(THEME_DIR, "gnome-shell")
 GTK4_DIR = os.path.join(THEME_DIR, "gtk-4.0")
 GTK3_DIR = os.path.join(THEME_DIR, "gtk-3.0")
 
-# Map GNOME's stock surfaces to a low-luminance violet tonal palette.
+# Map GNOME's stock surfaces to a low-luminance Aqua Splash tonal palette.
 HEX_MAP = {
-    "#222226": "#0c0a10",
-    "#2e2e33": "#19171e",
-    "#333333": "#1b1921",
-    "#36363a": "#201d27",
-    "#38383b": "#22202a",
-    "#39393d": "#23212b",
-    "#3a3a3e": "#24222c",
-    "#3d3d42": "#15131b",
-    "#404045": "#26232e",
-    "#414144": "#27252f",
-    "#414146": "#27252f",
-    "#424247": "#292631",
-    "#44444c": "#2a2733",
-    "#45454a": "#1a1821",
-    "#46464e": "#2c2934",
-    "#47474c": "#2c2934",
-    "#48484c": "#2e2b36",
-    "#4a4a4f": "#302d38",
-    "#4a4a50": "#302d38",
-    "#4b4b51": "#312e39",
-    "#4d4d4d": "#332f3b",
-    "#4f4f54": "#36323f",
-    "#525256": "#393642",
-    "#54545a": "#201d27",
-    "#56565c": "#3b3745",
-    "#5b5b62": "#342f3b",
-    "#606067": "#403b49",
-    "#727275": "#685f77",
-    "#868689": "#8e879a",
-    "#9b9b9d": "#afa8bc",
-    "#b2b2b4": "#c9c3d5",
-    "#fafafb": "#ebe6f3",
+    "#222226": "#0b0f0f",
+    "#2e2e33": "#171e1e",
+    "#333333": "#192121",
+    "#36363a": "#1d2727",
+    "#38383b": "#202a2a",
+    "#39393d": "#212b2b",
+    "#3a3a3e": "#222c2c",
+    "#3d3d42": "#131a1b",
+    "#404045": "#232e2e",
+    "#414144": "#252f2f",
+    "#414146": "#252f2f",
+    "#424247": "#263131",
+    "#44444c": "#273333",
+    "#45454a": "#182121",
+    "#46464e": "#293434",
+    "#47474c": "#293434",
+    "#48484c": "#2b3636",
+    "#4a4a4f": "#2d3838",
+    "#4a4a50": "#2d3838",
+    "#4b4b51": "#2e3939",
+    "#4d4d4d": "#2f3b3b",
+    "#4f4f54": "#323e3f",
+    "#525256": "#364242",
+    "#54545a": "#1d2727",
+    "#56565c": "#374445",
+    "#5b5b62": "#2f3b3b",
+    "#606067": "#3b4849",
+    "#727275": "#5f7677",
+    "#868689": "#87999a",
+    "#9b9b9d": "#a8bbbc",
+    "#b2b2b4": "#c3d4d5",
+    "#fafafb": "#e7f2f2",
 }
 
 RGBA_MAP = [
-    (r"rgba\(\s*56\s*,\s*56\s*,\s*59\s*,", "rgba(34, 32, 42,"),
-    (r"rgba\(\s*54\s*,\s*54\s*,\s*58\s*,", "rgba(32, 29, 39,"),
-    (r"rgba\(\s*46\s*,\s*46\s*,\s*51\s*,", "rgba(25, 23, 30,"),
-    (r"rgba\(\s*34\s*,\s*34\s*,\s*38\s*,", "rgba(12, 10, 16,"),
-    (r"rgba\(\s*63\s*,\s*63\s*,\s*70\s*,", "rgba(32, 29, 39,"),
-    (r"rgba\(\s*80\s*,\s*80\s*,\s*89\s*,", "rgba(43, 40, 53,"),
-    (r"rgba\(\s*94\s*,\s*94\s*,\s*105\s*,", "rgba(54, 50, 63,"),
-    (r"rgba\(\s*155\s*,\s*155\s*,\s*157\s*,", "rgba(175, 168, 188,"),
+    (r"rgba\(\s*56\s*,\s*56\s*,\s*59\s*,", "rgba(32, 42, 42,"),
+    (r"rgba\(\s*54\s*,\s*54\s*,\s*58\s*,", "rgba(29, 39, 39,"),
+    (r"rgba\(\s*46\s*,\s*46\s*,\s*51\s*,", "rgba(23, 30, 30,"),
+    (r"rgba\(\s*34\s*,\s*34\s*,\s*38\s*,", "rgba(11, 15, 15,"),
+    (r"rgba\(\s*63\s*,\s*63\s*,\s*70\s*,", "rgba(29, 39, 39,"),
+    (r"rgba\(\s*80\s*,\s*80\s*,\s*89\s*,", "rgba(40, 52, 53,"),
+    (r"rgba\(\s*94\s*,\s*94\s*,\s*105\s*,", "rgba(50, 62, 63,"),
+    (r"rgba\(\s*155\s*,\s*155\s*,\s*157\s*,", "rgba(168, 187, 188,"),
 ]
 
 SHELL_OVERRIDES = """
@@ -69,18 +69,240 @@ SHELL_OVERRIDES = """
 stage { font-family: Cantarell, sans-serif; }
 
 #panel {
-  background-color: #100e14;
-  color: #ebe6f3;
-  border-bottom: 1px solid rgba(232, 222, 255, 0.06);
+  background-color: transparent;
+  color: #e7f2f2;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+#panel.unlock-screen,
+#panel.login-screen {
+  background-color: transparent;
+}
+
+#panel .veme-panel-pill {
+  background-color: rgba(32, 44, 45, 0.88);
+  border: 1px solid rgba(210, 238, 240, 0.16);
+  border-radius: 999px;
+  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  margin: 3px 0;
+  padding: 0 2px;
+  spacing: 2px;
+}
+
+#panelLeft.veme-panel-pill {
+  margin-left: 8px;
+}
+
+#panelRight.veme-panel-right {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0 8px 0 0;
+  padding: 0;
+  spacing: 6px;
+}
+
+#panelRight .veme-right-pill {
+  padding: 0 4px;
+  spacing: 0;
+}
+
+#panelRight .veme-apps-pill {
+  padding: 0;
+  spacing: 0;
+}
+
+#panelRight .veme-right-pill .panel-button {
+  -natural-hpadding: 4px;
+  -minimum-hpadding: 2px;
+  border-width: 1px;
+}
+
+#panelRight .veme-right-pill .panel-button .appindicator-icon,
+#panelRight .veme-right-pill .panel-button .tray-icon {
+  margin: 0;
+  padding: 0;
+}
+
+#panelRight .veme-right-pill .panel-button .appindicator-box {
+  spacing: 0;
+}
+
+#panel.unlock-screen .veme-panel-pill,
+#panel.login-screen .veme-panel-pill {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+
+#panel.unlock-screen #panelRight.veme-panel-right,
+#panel.login-screen #panelRight.veme-panel-right {
+  margin: 0;
+  spacing: 0;
+}
+
+#panel .veme-panel-pill .panel-button {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  color: #e7f2f2;
+  -natural-hpadding: 10px;
+  -minimum-hpadding: 6px;
+}
+
+#panel .veme-panel-pill .panel-button:focus,
+#panel .veme-panel-pill .panel-button:hover {
+  box-shadow: inset 0 0 0 100px rgba(210, 238, 240, 0.12);
+}
+
+#panel .veme-panel-pill .panel-button:active,
+#panel .veme-panel-pill .panel-button:checked {
+  box-shadow: inset 0 0 0 100px rgba(133, 206, 209, 0.22);
+}
+
+#panel .veme-panel-pill .panel-button:active:hover,
+#panel .veme-panel-pill .panel-button:checked:hover {
+  box-shadow: inset 0 0 0 100px rgba(133, 206, 209, 0.28);
+}
+
+#panel .veme-panel-pill .panel-button.screen-recording-indicator {
+  box-shadow: inset 0 0 0 100px #c01c28;
+  color: #fafafb;
+}
+
+#panel .veme-panel-pill .panel-button.screen-recording-indicator:focus,
+#panel .veme-panel-pill .panel-button.screen-recording-indicator:hover {
+  box-shadow: inset 0 0 0 100px #d61f2d;
+}
+
+#panel .veme-panel-pill .panel-button.screen-recording-indicator:active,
+#panel .veme-panel-pill .panel-button.screen-recording-indicator:checked {
+  box-shadow: inset 0 0 0 100px #e02a37;
+}
+
+#panel .veme-panel-pill .panel-button.screen-sharing-indicator {
+  box-shadow: inset 0 0 0 100px #ff7800;
+  color: #fafafb;
+}
+
+#panel .veme-panel-pill .panel-button.screen-sharing-indicator:focus,
+#panel .veme-panel-pill .panel-button.screen-sharing-indicator:hover {
+  box-shadow: inset 0 0 0 100px #ff861a;
+}
+
+#panel .veme-panel-pill .panel-button.screen-sharing-indicator:active,
+#panel .veme-panel-pill .panel-button.screen-sharing-indicator:checked {
+  box-shadow: inset 0 0 0 100px #ff902e;
+}
+
+#panel .veme-panel-pill .panel-button .system-status-icon {
+  padding: 0 4px;
+  margin: 0 2px;
+}
+
+#panel .veme-panel-pill .panel-button .panel-status-indicators-box {
+  spacing: 5px;
+}
+
+#panel .veme-panel-pill .panel-button .panel-status-indicators-box > .system-status-icon {
+  padding: 0;
+}
+
+#panel .veme-panel-pill .panel-button.clock-display {
+  border-width: 0;
+  -natural-hpadding: 0;
+  -minimum-hpadding: 0;
+}
+
+#panel .veme-panel-pill .panel-button.clock-display .clock {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 4px;
+}
+
+#panel .veme-panel-pill .panel-button.clock-display:focus .clock,
+#panel .veme-panel-pill .panel-button.clock-display:hover .clock {
+  box-shadow: inset 0 0 0 100px rgba(210, 238, 240, 0.12);
+}
+
+#panel .veme-panel-pill .panel-button.clock-display:active .clock,
+#panel .veme-panel-pill .panel-button.clock-display:checked .clock {
+  box-shadow: inset 0 0 0 100px rgba(133, 206, 209, 0.22);
+}
+
+#panel .veme-panel-pill .panel-button.clock-display:active .clock:hover,
+#panel .veme-panel-pill .panel-button.clock-display:checked .clock:hover {
+  box-shadow: inset 0 0 0 100px rgba(133, 206, 209, 0.28);
+}
+
+#panel #panelCenter .panel-button.clock-display {
+  -natural-hpadding: 0;
+  -minimum-hpadding: 0;
+}
+
+#panel #panelCenter .panel-button.clock-display .clock-display-box {
+  transition-duration: 150ms;
+  background-color: rgba(32, 44, 45, 0.88);
+  border: 1px solid rgba(210, 238, 240, 0.16);
+  border-radius: 999px;
+  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  margin: 3px 0;
+  padding: 0 7px;
+  spacing: 3px;
+  color: #e7f2f2;
+}
+
+#panel #panelCenter .panel-button.clock-display:focus .clock-display-box,
+#panel #panelCenter .panel-button.clock-display:hover .clock-display-box {
+  background-color: rgba(43, 59, 59, 0.92);
+  border-color: rgba(210, 238, 240, 0.22);
+  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+}
+
+#panel #panelCenter .panel-button.clock-display:active .clock-display-box,
+#panel #panelCenter .panel-button.clock-display:checked .clock-display-box {
+  background-color: rgba(50, 69, 70, 0.95);
+  border-color: rgba(133, 206, 209, 0.32);
+  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+}
+
+#panel #panelCenter .panel-button.clock-display .clock,
+#panel #panelCenter .panel-button.clock-display:focus .clock,
+#panel #panelCenter .panel-button.clock-display:hover .clock,
+#panel #panelCenter .panel-button.clock-display:active .clock,
+#panel #panelCenter .panel-button.clock-display:checked .clock,
+#panel #panelCenter .panel-button.clock-display:active .clock:hover,
+#panel #panelCenter .panel-button.clock-display:checked .clock:hover {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+
+#panel #panelCenter .panel-button.clock-display .messages-indicator {
+  icon-size: 12px;
+  margin: 0 -3px 0 0;
+}
+
+#panel.unlock-screen #panelCenter .panel-button.clock-display .clock-display-box,
+#panel.login-screen #panelCenter .panel-button.clock-display .clock-display-box {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  margin: 0;
 }
 
 .popup-menu-content,
 .candidate-popup-content {
   border-radius: 24px;
-  background-color: #201d27;
-  border: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: #1d2727;
+  border: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.38);
-  color: #ebe6f3;
+  color: #e7f2f2;
 }
 
 .popup-menu-item {
@@ -90,22 +312,22 @@ stage { font-family: Cantarell, sans-serif; }
 .popup-menu-item:hover,
 .popup-menu-item:selected,
 .popup-menu-item:checked {
-  background-color: rgba(232, 222, 255, 0.07);
-  color: #ebe6f3;
+  background-color: rgba(210, 238, 240, 0.07);
+  color: #e7f2f2;
 }
 
 .popup-menu-item:active {
-  background-color: rgba(232, 222, 255, 0.11);
-  color: #ebe6f3;
+  background-color: rgba(210, 238, 240, 0.11);
+  color: #e7f2f2;
 }
 
 .popup-separator-menu-item .popup-separator-menu-item-separator {
-  background-color: rgba(232, 222, 255, 0.08);
+  background-color: rgba(210, 238, 240, 0.08);
 }
 
 .message-list {
   width: 24em;
-  border-color: rgba(232, 222, 255, 0.08);
+  border-color: rgba(210, 238, 240, 0.08);
 }
 
 .message-view .message {
@@ -117,30 +339,30 @@ stage { font-family: Cantarell, sans-serif; }
   padding: 5px 8px;
   margin: 0;
   border-radius: 20px;
-  background-color: #24212d;
-  border: 1px solid rgba(232, 222, 255, 0.09);
+  background-color: #212d2d;
+  border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.26);
-  color: #ebe6f3;
+  color: #e7f2f2;
 }
 
 .message:hover {
-  background-color: #302c39;
-  border-color: rgba(232, 222, 255, 0.14);
+  background-color: #2c3839;
+  border-color: rgba(210, 238, 240, 0.14);
 }
 
 .message:active {
-  background-color: #292631;
-  border-color: rgba(232, 222, 255, 0.16);
+  background-color: #263131;
+  border-color: rgba(210, 238, 240, 0.16);
 }
 
 .message:second-in-stack {
-  background-color: #1e1b25;
-  border: 1px solid rgba(232, 222, 255, 0.05);
+  background-color: #1b2525;
+  border: 1px solid rgba(210, 238, 240, 0.05);
   box-shadow: none;
 }
 
 .message:lower-in-stack {
-  background-color: #18161e;
+  background-color: #161e1e;
   border: 1px solid transparent;
   box-shadow: none;
 }
@@ -148,7 +370,7 @@ stage { font-family: Cantarell, sans-serif; }
 .message .message-header {
   spacing: 5px;
   padding: 0 2px;
-  color: #c9c3d5;
+  color: #c3d4d5;
   font-size: 0.82em;
 }
 
@@ -164,11 +386,11 @@ stage { font-family: Cantarell, sans-serif; }
 
 .message .message-header .message-header-content .message-source-title {
   font-weight: bold;
-  color: #c9c3d5;
+  color: #c3d4d5;
 }
 
 .message .message-header .message-header-content .event-time {
-  color: #aca4bc;
+  color: #a4bbbc;
   font-size: 0.92em;
   padding-bottom: 0;
 }
@@ -196,8 +418,8 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .message .message-box .message-icon.message-themed-icon {
-  background-color: rgba(232, 222, 255, 0.05);
-  border: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: rgba(210, 238, 240, 0.05);
+  border: 1px solid rgba(210, 238, 240, 0.08);
   min-width: 32px;
   min-height: 32px;
   icon-size: 1em;
@@ -210,12 +432,12 @@ stage { font-family: Cantarell, sans-serif; }
 .message .message-box .message-content .message-title {
   font-weight: bold;
   font-size: 0.9em;
-  color: #ebe6f3;
+  color: #e7f2f2;
 }
 
 .message .message-box .message-content .message-body {
   font-size: 0.85em;
-  color: #d4cde2;
+  color: #cfdfe0;
 }
 
 .message .message-action-bin {
@@ -228,20 +450,20 @@ stage { font-family: Cantarell, sans-serif; }
   width: 25em;
   margin: 10px 10px 0 0;
   border-radius: 20px;
-  background-color: #24212d;
-  border: 1px solid rgba(232, 222, 255, 0.09);
+  background-color: #212d2d;
+  border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.38);
 }
 
 .notification-banner:hover {
-  background-color: #302c39;
-  border-color: rgba(232, 222, 255, 0.14);
+  background-color: #2c3839;
+  border-color: rgba(210, 238, 240, 0.14);
 }
 
 /* Compact notification action buttons ("Undo", etc.) */
 .notification-button {
-  color: #eadfff;
-  background-color: #493c61;
+  color: #d7f2f3;
+  background-color: #234a4d;
   border: none;
   border-radius: 999px;
   padding: 5px 12px;
@@ -251,21 +473,21 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .notification-button:hover {
-  background-color: #5b4e74;
+  background-color: #2e5c60;
 }
 
 .notification-button:active {
-  background-color: #695a84;
+  background-color: #396d71;
 }
 
 .notification-button:focus {
-  box-shadow: inset 0 0 0 2px rgba(203, 186, 255, 0.65) !important;
+  box-shadow: inset 0 0 0 2px rgba(133, 206, 209, 0.65) !important;
 }
 
 /* Subtle borderless close (x) and expand buttons inside notifications */
 .message .message-header .message-expand-button,
 .message .message-header .message-close-button {
-  color: #c9c3d5;
+  color: #c3d4d5;
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -276,20 +498,20 @@ stage { font-family: Cantarell, sans-serif; }
 
 .message .message-header .message-expand-button:hover,
 .message .message-header .message-close-button:hover {
-  color: #ebe6f3;
-  background-color: rgba(232, 222, 255, 0.1);
+  color: #e7f2f2;
+  background-color: rgba(210, 238, 240, 0.1);
   border-color: transparent;
 }
 
 .message .message-header .message-expand-button:active,
 .message .message-header .message-close-button:active {
   color: #ffffff;
-  background-color: rgba(232, 222, 255, 0.16);
+  background-color: rgba(210, 238, 240, 0.16);
 }
 
 .message .message-header .message-expand-button:focus,
 .message .message-header .message-close-button:focus {
-  box-shadow: inset 0 0 0 2px rgba(203, 186, 255, 0.65) !important;
+  box-shadow: inset 0 0 0 2px rgba(133, 206, 209, 0.65) !important;
 }
 
 .message-notification-group {
@@ -297,18 +519,18 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .message-notification-group .message-collapse-button {
-  color: #ebe6f3;
-  background-color: rgba(232, 222, 255, 0.07);
+  color: #e7f2f2;
+  background-color: rgba(210, 238, 240, 0.07);
   border: 2px solid transparent;
   padding: 2px !important;
 }
 
 .message-notification-group .message-collapse-button:hover {
-  background-color: rgba(232, 222, 255, 0.13);
+  background-color: rgba(210, 238, 240, 0.13);
 }
 
 .message-notification-group .message-collapse-button:active {
-  background-color: rgba(232, 222, 255, 0.18);
+  background-color: rgba(210, 238, 240, 0.18);
 }
 
 .message-media-control {
@@ -317,22 +539,22 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .message-media-control:hover {
-  background-color: rgba(232, 222, 255, 0.08);
+  background-color: rgba(210, 238, 240, 0.08);
 }
 
 .message-media-control:active {
-  background-color: rgba(232, 222, 255, 0.13);
+  background-color: rgba(210, 238, 240, 0.13);
 }
 
 /* Single-row ultra-compact toast banner (icon + single text line + x) */
 .veme-compact-banner {
-  padding: 7px 10px;
+  padding: 6px 10px;
   margin: 10px 10px 0 0;
   min-height: 0;
   width: 25em;
   border-radius: 20px;
-  background-color: #24212d;
-  border: 1px solid rgba(232, 222, 255, 0.09);
+  background-color: #212d2d;
+  border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.38);
 }
 
@@ -358,24 +580,25 @@ stage { font-family: Cantarell, sans-serif; }
   min-height: 28px;
   icon-size: 14px;
   border-radius: 999px;
-  background-color: #4d3979;
-  color: #ede3ff;
+  background-color: #1d5054;
+  color: #e0f4f5;
   border: 1px solid transparent;
 }
 
 .veme-compact-banner .message-box .message-content {
   spacing: 0;
+  padding-bottom: 3px;
 }
 
 .veme-compact-banner .message-box .message-content .message-title,
 .veme-compact-banner .message-box .message-content .message-body {
   font-size: 0.94em;
   font-weight: normal;
-  color: #f1ecfa;
+  color: #eff6f7;
 }
 
 .veme-compact-banner .veme-compact-close {
-  color: #c2bbcf;
+  color: #bbcecf;
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -389,13 +612,13 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .veme-compact-banner .veme-compact-close:hover {
-  color: #ebe6f3;
-  background-color: rgba(232, 222, 255, 0.12);
+  color: #e7f2f2;
+  background-color: rgba(210, 238, 240, 0.12);
 }
 
 .veme-compact-banner .veme-compact-close:active {
   color: #ffffff;
-  background-color: rgba(232, 222, 255, 0.18);
+  background-color: rgba(210, 238, 240, 0.18);
 }
 
 .veme-compact-banner .message-action-bin {
@@ -424,87 +647,87 @@ stage { font-family: Cantarell, sans-serif; }
 
 .modal-dialog {
   border-radius: 28px;
-  background-color: #201d27;
-  border: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: #1d2727;
+  border: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.46);
-  color: #ebe6f3;
+  color: #e7f2f2;
 }
 
 .events-button,
 .world-clocks-button,
 .weather-button {
-  background-color: #292632;
-  border: 1px solid rgba(232, 222, 255, 0.07);
-  color: #ebe6f3;
+  background-color: #263232;
+  border: 1px solid rgba(210, 238, 240, 0.07);
+  color: #e7f2f2;
 }
 
 .events-button:hover,
 .world-clocks-button:hover,
 .weather-button:hover {
-  background-color: #2e2b36;
-  border-color: rgba(232, 222, 255, 0.11);
+  background-color: #2b3636;
+  border-color: rgba(210, 238, 240, 0.11);
 }
 
 .events-button:active,
 .world-clocks-button:active,
 .weather-button:active {
-  background-color: #3a3545;
+  background-color: #354445;
 }
 
 .quick-settings {
-  background-color: #1c1923;
+  background-color: #192223;
   border-radius: 28px;
   padding: 16px;
-  border: 1px solid rgba(232, 222, 255, 0.06);
+  border: 1px solid rgba(210, 238, 240, 0.06);
   box-shadow: 0 8px 22px 0 rgba(0, 0, 0, 0.38);
 }
 
 .quick-settings .quick-toggle,
 .quick-settings .quick-toggle-menu-button {
-  background-color: #35303f;
-  color: #eae4f4;
+  background-color: #303e3f;
+  color: #e6f1f2;
 }
 
 .quick-settings .quick-toggle:hover,
 .quick-settings .quick-toggle-menu-button:hover {
-  background-color: #443e50;
+  background-color: #3e4f50;
 }
 
 .quick-settings .quick-toggle:checked,
 .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
 .calendar .calendar-day.calendar-today,
 .toggle-switch:checked {
-  background-color: #cbbaff;
-  color: #321c64;
+  background-color: #85ced1;
+  color: #0b3739;
 }
 
 .quick-settings .quick-toggle:checked:hover,
 .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
 .calendar .calendar-day.calendar-today:hover,
 .toggle-switch:checked:hover {
-  background-color: #decfff;
-  color: #291057;
+  background-color: #a3dfe2;
+  color: #072d2f;
 }
 
 .toggle-switch:checked .handle {
-  background-color: #392066;
+  background-color: #0e3d40;
 }
 
 .slider {
   -barlevel-height: 8px;
-  -barlevel-active-background-color: #cbbaff;
-  -barlevel-background-color: #4d435f;
-  color: #eaddff;
+  -barlevel-active-background-color: #85ced1;
+  -barlevel-background-color: #2b4447;
+  color: #d3f0f1;
 }
 
 .modal-dialog .modal-dialog-button-box .modal-dialog-button {
   border-radius: 999px;
-  color: #ded1ff;
+  color: #bfe5e7;
 }
 
 .modal-dialog .modal-dialog-button-box .modal-dialog-button.default {
-  color: #321c64;
-  background-color: #cbbaff;
+  color: #0b3739;
+  background-color: #85ced1;
 }
 
 .quick-toggle,
@@ -512,27 +735,27 @@ stage { font-family: Cantarell, sans-serif; }
 .quick-toggle-has-menu .quick-toggle-menu-button,
 .quick-settings-system-item .icon-button,
 .quick-settings-system-item .power-item {
-  border-color: rgba(232, 222, 255, 0.07);
+  border-color: rgba(210, 238, 240, 0.07);
 }
 
 .quick-toggle-menu {
-  background-color: #26232e;
-  border: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: #232e2e;
+  border: 1px solid rgba(210, 238, 240, 0.08);
 }
 
 .quick-toggle-menu .header .icon {
-  background-color: rgba(232, 222, 255, 0.07);
+  background-color: rgba(210, 238, 240, 0.07);
 }
 
 .osd-window {
-  background-color: #272330;
-  border: 1px solid rgba(232, 222, 255, 0.09);
+  background-color: #232f30;
+  border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.75);
 }
 
 #dash .dash-background {
-  background-color: rgba(36, 31, 46, 0.93);
-  border: 1px solid rgba(232, 222, 255, 0.17);
+  background-color: rgba(32, 44, 45, 0.93);
+  border: 1px solid rgba(210, 238, 240, 0.17);
   border-radius: 30px;
   padding: 6px 9px;
   margin-bottom: 9px;
@@ -563,21 +786,21 @@ stage { font-family: Cantarell, sans-serif; }
 
 #dash .dash-item-container .app-grid-running-dot {
   offset-y: -6px;
-  background-color: #cbbaff;
+  background-color: #85ced1;
   width: 4px;
   height: 4px;
 }
 
 #dash .dash-separator {
   margin: 0 6px 9px;
-  background-color: rgba(232, 222, 255, 0.2);
+  background-color: rgba(210, 238, 240, 0.2);
 }
 
 .unlock-dialog-notifications-container .message,
 .unlock-dialog-notifications-container .unlock-dialog-notification-source {
-  background-color: rgba(32, 29, 39, 0.88);
-  border: 1px solid rgba(232, 222, 255, 0.08);
-  color: #ebe6f3;
+  background-color: rgba(29, 39, 39, 0.88);
+  border: 1px solid rgba(210, 238, 240, 0.08);
+  color: #e7f2f2;
 }
 
 .unlock-dialog-notifications-container .message.critical {
@@ -586,32 +809,32 @@ stage { font-family: Cantarell, sans-serif; }
 }
 
 .switcher-list {
-  background-color: #201d27;
-  border: 1px solid rgba(232, 222, 255, 0.09);
+  background-color: #1d2727;
+  border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 16px 40px 2px rgba(0, 0, 0, 0.8);
 }
 
 .switcher-list .item-box:selected,
 .switcher-list .item-box:hover {
-  background-color: rgba(232, 222, 255, 0.08);
+  background-color: rgba(210, 238, 240, 0.08);
 }
 
 .search-entry {
   border-radius: 999px;
-  background-color: #2b2736;
-  border: 1px solid rgba(232, 222, 255, 0.1);
-  color: #ebe6f3;
+  background-color: #273536;
+  border: 1px solid rgba(210, 238, 240, 0.1);
+  color: #e7f2f2;
 }
 
-.search-entry:hover { background-color: #35303f; }
+.search-entry:hover { background-color: #303e3f; }
 .search-entry:focus {
-  border-color: #cbbaff;
-  box-shadow: inset 0 0 0 1px #cbbaff;
+  border-color: #85ced1;
+  box-shadow: inset 0 0 0 1px #85ced1;
 }
-#overviewGroup { background-color: #100e14; }
-#dash .show-apps-icon { color: #dfd2ff; }
-.overview-tile:hover { background-color: #383147; }
-.overview-tile:focus { box-shadow: inset 0 0 0 2px #cbbaff; }
+#overviewGroup { background-color: #0e1414; }
+#dash .show-apps-icon { color: #c5e8ea; }
+.overview-tile:hover { background-color: #21383a; }
+.overview-tile:focus { box-shadow: inset 0 0 0 2px #85ced1; }
 """
 
 # Name, normal color, hover color, and a symbol drawn on a 14 px grid.
@@ -638,17 +861,23 @@ def window_controls(gtk4: bool) -> str:
         icon = f"{action}.svg"
         if gtk4:
             icon = "data:image/svg+xml;base64," + base64.b64encode(control_svg(path).encode()).decode()
-        button = f"windowcontrols > button.{action}" if gtk4 else f"headerbar button.titlebutton.{action}"
-        target = " > image" if gtk4 else ""
-        highlight = f"{button}:hover{target}"
-        if gtk4:
-            highlight += f",\n{button}:focus-visible{target}"
+            selectors = (f"windowcontrols > button.{action} > image",
+                         f"headerbar.default-decoration windowcontrols > button.{action} > image")
+            hover_selectors = (f"windowcontrols > button.{action}:hover > image",
+                               f"windowcontrols > button.{action}:focus-visible > image",
+                               f"headerbar.default-decoration windowcontrols > button.{action}:hover > image",
+                               f"headerbar.default-decoration windowcontrols > button.{action}:focus-visible > image")
+        else:
+            selectors = (f"headerbar button.titlebutton.{action}",
+                         f".titlebar button.titlebutton.{action}")
+            hover_selectors = (f"headerbar button.titlebutton.{action}:hover",
+                               f".titlebar button.titlebutton.{action}:hover")
         rules.append(f"""
-{button}{target} {{
+{",\n".join(selectors)} {{
   background-image: radial-gradient(circle, {normal} 5.75px, transparent 6.75px);
 }}
 
-{highlight} {{
+{",\n".join(hover_selectors)} {{
   color: transparent;
   background-color: transparent;
   background-image: url("{icon}"),
@@ -664,52 +893,52 @@ def window_controls(gtk4: bool) -> str:
 GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: #100e14;
-    --window-fg-color: #ebe6f3;
+    --window-bg-color: #0e1414;
+    --window-fg-color: #e7f2f2;
 
-    --view-bg-color: #15131a;
-    --view-fg-color: #ebe6f3;
+    --view-bg-color: #131a1a;
+    --view-fg-color: #e7f2f2;
 
-    --headerbar-bg-color: #100e14;
-    --headerbar-fg-color: #ebe6f3;
-    --headerbar-border-color: rgba(232, 222, 255, 0.08);
-    --headerbar-backdrop-color: #100e14;
-    --headerbar-shade-color: rgba(232, 222, 255, 0.06);
+    --headerbar-bg-color: #0e1414;
+    --headerbar-fg-color: #e7f2f2;
+    --headerbar-border-color: rgba(210, 238, 240, 0.08);
+    --headerbar-backdrop-color: #0e1414;
+    --headerbar-shade-color: rgba(210, 238, 240, 0.06);
     --headerbar-darker-shade-color: rgba(0, 0, 0, 0.85);
 
-    --sidebar-bg-color: #15131a;
-    --sidebar-fg-color: #eae5f2;
-    --sidebar-backdrop-color: #0c0a10;
-    --sidebar-border-color: rgba(232, 222, 255, 0.08);
-    --sidebar-shade-color: rgba(232, 222, 255, 0.06);
+    --sidebar-bg-color: #131a1a;
+    --sidebar-fg-color: #e6f1f1;
+    --sidebar-backdrop-color: #0b0f0f;
+    --sidebar-border-color: rgba(210, 238, 240, 0.08);
+    --sidebar-shade-color: rgba(210, 238, 240, 0.06);
 
-    --secondary-sidebar-bg-color: #0c0a10;
-    --secondary-sidebar-fg-color: #eae5f2;
-    --secondary-sidebar-backdrop-color: #100e14;
-    --secondary-sidebar-border-color: rgba(232, 222, 255, 0.07);
-    --secondary-sidebar-shade-color: rgba(232, 222, 255, 0.05);
+    --secondary-sidebar-bg-color: #0b0f0f;
+    --secondary-sidebar-fg-color: #e6f1f1;
+    --secondary-sidebar-backdrop-color: #0e1414;
+    --secondary-sidebar-border-color: rgba(210, 238, 240, 0.07);
+    --secondary-sidebar-shade-color: rgba(210, 238, 240, 0.05);
 
-    --card-bg-color: #201d27;
-    --card-fg-color: #ebe6f3;
+    --card-bg-color: #1d2727;
+    --card-fg-color: #e7f2f2;
     --card-shade-color: rgba(0, 0, 0, 0.65);
 
-    --dialog-bg-color: #201d27;
-    --dialog-fg-color: #ebe6f3;
+    --dialog-bg-color: #1d2727;
+    --dialog-fg-color: #e7f2f2;
 
-    --popover-bg-color: #201d27;
-    --popover-fg-color: #ebe6f3;
+    --popover-bg-color: #1d2727;
+    --popover-fg-color: #e7f2f2;
     --popover-shade-color: rgba(0, 0, 0, 0.72);
 
-    --thumbnail-bg-color: #201d27;
-    --thumbnail-fg-color: #ebe6f3;
+    --thumbnail-bg-color: #1d2727;
+    --thumbnail-fg-color: #e7f2f2;
 
     --shade-color: rgba(0, 0, 0, 0.55);
-    --scrollbar-outline-color: rgba(232, 222, 255, 0.08);
-    --border-color: rgba(232, 222, 255, 0.08);
+    --scrollbar-outline-color: rgba(210, 238, 240, 0.08);
+    --border-color: rgba(210, 238, 240, 0.08);
 
-    --accent-color: #cbbaff;
-    --accent-bg-color: #cbbaff;
-    --accent-fg-color: #321c64;
+    --accent-color: #85ced1;
+    --accent-bg-color: #85ced1;
+    --accent-fg-color: #0b3739;
     --destructive-bg-color: #ffb4ab;
     --destructive-fg-color: #68000b;
   }
@@ -717,7 +946,7 @@ GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
   /* Tonal containers and rounded interactive surfaces */
   list.boxed-list,
   .card {
-    background-color: #24212d;
+    background-color: #212d2d;
     border-radius: 20px;
     box-shadow: none;
   }
@@ -727,17 +956,17 @@ GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
   button.raised, button.suggested-action, button.destructive-action { border-radius: 999px; }
   popover > contents { border-radius: 18px; }
   .navigation-sidebar > row { border-radius: 999px; }
-  switch:checked slider { background-color: #321c64; }
+  switch:checked slider { background-color: #0b3739; }
 
   list.boxed-list > row:not(:last-child) {
-    border-bottom-color: rgba(232, 222, 255, 0.07);
+    border-bottom-color: rgba(210, 238, 240, 0.07);
   }
 
   popover > contents,
   window.dialog,
   alertdialog > box {
     box-shadow:
-      inset 0 0 0 1px rgba(232, 222, 255, 0.08),
+      inset 0 0 0 1px rgba(210, 238, 240, 0.08),
       0 18px 48px rgba(0, 0, 0, 0.85);
   }
 
@@ -758,7 +987,7 @@ GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
   headerbar button:not(.raised):not(.close):not(.maximize):not(.minimize):not(.suggested-action):not(.destructive-action):hover,
   headerbar menubutton > button:not(.raised):not(.suggested-action):not(.destructive-action):hover,
   headerbar menubutton > togglebutton:not(.raised):not(.suggested-action):not(.destructive-action):hover {
-    background-color: rgba(232, 222, 255, 0.14);
+    background-color: rgba(210, 238, 240, 0.14);
   }
 
   headerbar button:not(.raised):not(.close):not(.maximize):not(.minimize):not(.suggested-action):not(.destructive-action):active,
@@ -767,7 +996,7 @@ GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
   headerbar menubutton > button:not(.raised):not(.suggested-action):not(.destructive-action):checked,
   headerbar menubutton > togglebutton:not(.raised):not(.suggested-action):not(.destructive-action):active,
   headerbar menubutton > togglebutton:not(.raised):not(.suggested-action):not(.destructive-action):checked {
-    background-color: rgba(232, 222, 255, 0.20);
+    background-color: rgba(210, 238, 240, 0.20);
   }
 
   /* Keep the outer button clear in header bars. */
@@ -784,58 +1013,69 @@ GTK4_CSS = """/* Veme theme for GTK4 / libadwaita */
   list.boxed-list button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action),
   window.dialog button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action),
   button.raised:not(.suggested-action):not(.destructive-action) {
-    background-color: rgba(232, 222, 255, 0.06);
-    box-shadow: inset 0 0 0 1px rgba(232, 222, 255, 0.09);
+    background-color: rgba(210, 238, 240, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(210, 238, 240, 0.09);
   }
 
   list.boxed-list button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action):hover,
   window.dialog button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action):hover,
   button.raised:not(.suggested-action):not(.destructive-action):hover {
-    background-color: rgba(232, 222, 255, 0.11);
+    background-color: rgba(210, 238, 240, 0.11);
   }
 
   list.boxed-list button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action):active,
   window.dialog button:not(.flat):not(.circular):not(.suggested-action):not(.destructive-action):active,
   button.raised:not(.suggested-action):not(.destructive-action):active {
-    background-color: rgba(232, 222, 255, 0.15);
+    background-color: rgba(210, 238, 240, 0.15);
   }
 
   /* Sidebar rows */
   .navigation-sidebar > row:selected {
-    color: #ede3ff;
-    background-color: #493c61;
+    color: #e0f4f5;
+    background-color: #234a4d;
   }
 
   .navigation-sidebar > row:hover:not(:selected) {
-    background-color: rgba(232, 222, 255, 0.05);
+    background-color: rgba(210, 238, 240, 0.05);
   }
 }
 
 /* macOS-style title buttons. Keep the clickable area larger than the light. */
-windowcontrols > button {
+windowcontrols > button,
+headerbar.default-decoration windowcontrols > button {
   min-width: 14px;
   min-height: 18px;
   padding: 0;
-  margin: 2px -2px 0;
+  margin: 0;
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
+/* Horizontal header bar spacing. Standalone vertical controls (e.g. Camera) stay centered. */
+headerbar windowcontrols > button,
+headerbar.default-decoration windowcontrols > button {
+  margin: 2px -2px 0;
+}
+
 /* Chromium reads caption margins in reverse when placing controls on the right. */
-windowcontrols > button.maximize {
+headerbar windowcontrols > button.maximize,
+headerbar.default-decoration windowcontrols > button.maximize {
   margin-left: 9px;
 }
 
-windowcontrols.end > button {
+headerbar windowcontrols.end > button,
+headerbar.default-decoration windowcontrols.end > button {
   margin: 0;
 }
 
-windowcontrols.end > button.maximize {
+headerbar windowcontrols.end > button.maximize,
+headerbar.default-decoration windowcontrols.end > button.maximize {
   margin-right: 9px;
 }
 
-windowcontrols > button > image {
+windowcontrols > button > image,
+headerbar.default-decoration windowcontrols > button > image {
   min-width: 14px;
   min-height: 14px;
   padding: 0;
@@ -849,7 +1089,8 @@ windowcontrols > button > image {
   -gtk-icon-shadow: none;
 }
 """ + window_controls(gtk4=True) + """
-windowcontrols > button:active > image {
+windowcontrols > button:active > image,
+headerbar.default-decoration windowcontrols > button:active > image {
   filter: brightness(0.75);
 }
 """
@@ -862,13 +1103,13 @@ GTK4_BASE_CSS = """/* Veme base for GTK 4 apps without libadwaita */
 window.background,
 headerbar,
 .titlebar:not(.default-decoration) {
-  background-color: #100e14;
+  background-color: #0e1414;
   background-image: none;
-  color: #ebe6f3;
+  color: #e7f2f2;
 }
 
 headerbar {
-  border-bottom: 1px solid rgba(232, 222, 255, 0.08);
+  border-bottom: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: none;
 }
 
@@ -881,72 +1122,72 @@ list,
 listview,
 columnview,
 textview text {
-  background-color: #15131a;
-  color: #ebe6f3;
+  background-color: #131a1a;
+  color: #e7f2f2;
 }
 
 entry,
 spinbutton {
-  background-color: #19171e;
-  border-color: rgba(232, 222, 255, 0.09);
-  color: #ebe6f3;
+  background-color: #171e1e;
+  border-color: rgba(210, 238, 240, 0.09);
+  color: #e7f2f2;
 }
 
 popover > contents,
 popover > arrow {
-  background-color: #201d27;
-  border-color: rgba(232, 222, 255, 0.08);
+  background-color: #1d2727;
+  border-color: rgba(210, 238, 240, 0.08);
 }
 
 button.text-button {
   background-image: none;
-  background-color: rgba(232, 222, 255, 0.06);
-  border-color: rgba(232, 222, 255, 0.08);
-  color: #ebe6f3;
+  background-color: rgba(210, 238, 240, 0.06);
+  border-color: rgba(210, 238, 240, 0.08);
+  color: #e7f2f2;
 }
 
 button.text-button:hover {
-  background-color: rgba(232, 222, 255, 0.11);
+  background-color: rgba(210, 238, 240, 0.11);
 }
 
 button.text-button:active,
 button.text-button:checked {
-  background-color: rgba(232, 222, 255, 0.15);
+  background-color: rgba(210, 238, 240, 0.15);
 }
 """
 
 GTK3_CSS = """/* Veme theme for legacy GTK3 applications */
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
 
-@define-color theme_bg_color #100e14;
-@define-color theme_fg_color #ebe6f3;
-@define-color theme_base_color #15131a;
-@define-color theme_text_color #ebe6f3;
-@define-color theme_selected_bg_color #cbbaff;
-@define-color theme_selected_fg_color #321c64;
-@define-color insensitive_bg_color #15131a;
-@define-color insensitive_fg_color #8e879a;
-@define-color insensitive_base_color #0c0a10;
-@define-color theme_unfocused_bg_color #100e14;
-@define-color theme_unfocused_fg_color #c9c3d5;
-@define-color theme_unfocused_base_color #15131a;
-@define-color theme_unfocused_text_color #c9c3d5;
-@define-color borders rgba(232, 222, 255, 0.08);
-@define-color unfocused_borders rgba(232, 222, 255, 0.06);
-@define-color content_view_bg #15131a;
+@define-color theme_bg_color #0e1414;
+@define-color theme_fg_color #e7f2f2;
+@define-color theme_base_color #131a1a;
+@define-color theme_text_color #e7f2f2;
+@define-color theme_selected_bg_color #85ced1;
+@define-color theme_selected_fg_color #0b3739;
+@define-color insensitive_bg_color #131a1a;
+@define-color insensitive_fg_color #87999a;
+@define-color insensitive_base_color #0b0f0f;
+@define-color theme_unfocused_bg_color #0e1414;
+@define-color theme_unfocused_fg_color #c3d4d5;
+@define-color theme_unfocused_base_color #131a1a;
+@define-color theme_unfocused_text_color #c3d4d5;
+@define-color borders rgba(210, 238, 240, 0.08);
+@define-color unfocused_borders rgba(210, 238, 240, 0.06);
+@define-color content_view_bg #131a1a;
 
 window,
 dialog,
 .background {
-  background-color: #100e14;
-  color: #ebe6f3;
+  background-color: #0e1414;
+  color: #e7f2f2;
 }
 
 headerbar,
 .titlebar {
   background-image: none;
-  background-color: #100e14;
-  border-bottom: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: #0e1414;
+  border-bottom: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: none;
 }
 
@@ -954,24 +1195,24 @@ popover,
 popover.background,
 menu,
 .menu {
-  background-color: #201d27;
-  border: 1px solid rgba(232, 222, 255, 0.08);
+  background-color: #1d2727;
+  border: 1px solid rgba(210, 238, 240, 0.08);
 }
 
 button:not(.flat):not(.titlebutton):not(.circular) {
   background-image: none;
-  background-color: rgba(232, 222, 255, 0.06);
-  border-color: rgba(232, 222, 255, 0.08);
-  color: #ebe6f3;
+  background-color: rgba(210, 238, 240, 0.06);
+  border-color: rgba(210, 238, 240, 0.08);
+  color: #e7f2f2;
 }
 
 button:not(.flat):not(.titlebutton):not(.circular):hover {
-  background-color: rgba(232, 222, 255, 0.11);
+  background-color: rgba(210, 238, 240, 0.11);
 }
 
 button:not(.flat):not(.titlebutton):not(.circular):active,
 button:not(.flat):not(.titlebutton):not(.circular):checked {
-  background-color: rgba(232, 222, 255, 0.15);
+  background-color: rgba(210, 238, 240, 0.15);
 }
 
 headerbar button.titlebutton,
@@ -984,34 +1225,37 @@ headerbar button.flat {
 
 headerbar button.titlebutton:hover,
 headerbar button.flat:hover {
-  background-color: rgba(232, 222, 255, 0.14);
+  background-color: rgba(210, 238, 240, 0.14);
 }
 
 headerbar button.titlebutton:active,
 headerbar button.flat:active,
 headerbar button.flat:checked {
-  background-color: rgba(232, 222, 255, 0.20);
+  background-color: rgba(210, 238, 240, 0.20);
 }
 
 entry,
 textview text,
 treeview.view {
-  background-color: #19171e;
-  color: #ebe6f3;
-  border-color: rgba(232, 222, 255, 0.09);
+  background-color: #171e1e;
+  color: #e7f2f2;
+  border-color: rgba(210, 238, 240, 0.09);
 }
 
 list,
 listbox,
 .view {
-  background-color: #15131a;
-  color: #ebe6f3;
+  background-color: #131a1a;
+  color: #e7f2f2;
 }
 
 /* Use a centered light while preserving the full title button target. */
 headerbar button.titlebutton.minimize,
 headerbar button.titlebutton.maximize,
-headerbar button.titlebutton.close {
+headerbar button.titlebutton.close,
+.titlebar button.titlebutton.minimize,
+.titlebar button.titlebutton.maximize,
+.titlebar button.titlebutton.close {
   min-width: 14px;
   min-height: 18px;
   background-repeat: no-repeat;
@@ -1026,7 +1270,8 @@ headerbar button.titlebutton.close {
   -gtk-icon-shadow: none;
 }
 
-headerbar button.titlebutton.maximize:last-child {
+headerbar button.titlebutton.maximize:last-child,
+.titlebar button.titlebutton.maximize:last-child {
   margin-right: 10px;
 }
 """ + window_controls(gtk4=False)
@@ -1095,7 +1340,7 @@ def main() -> None:
     index_theme = f"""[Desktop Entry]
 Type=X-GNOME-Metatheme
 Name={THEME_NAME}
-Comment=Veme is a Material 3 inspired dark theme with violet accents and traffic-light window controls.
+Comment=Veme is a Material 3 inspired dark theme with Aqua Splash accents and traffic-light window controls.
 Encoding=UTF-8
 
 [X-GNOME-Metatheme]

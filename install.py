@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import build_veme
 from gi.repository import Gio
@@ -17,6 +18,7 @@ EXTENSION = Path.home() / ".local/share/gnome-shell/extensions" / UUID
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 GTK_DIR = CONFIG / "gtk-4.0"
 MODULES = Path.home() / ".local/lib/veme/gio-modules"
+QT_PLUGINS = Path.home() / ".local/lib/veme/qt6-plugins"
 ENVIRONMENT = CONFIG / "environment.d/60-veme.conf"
 
 
@@ -24,7 +26,7 @@ def install_pointer():
     """Build the GIO module that gives GTK buttons a hand cursor."""
     if not shutil.which("cc") or not shutil.which("pkg-config"):
         print("Skipped hand cursors in GTK apps: install a C compiler and pkg-config.")
-        return
+        return False
     flags = subprocess.run(["pkg-config", "--cflags", "--libs", "gio-2.0"],
                            check=True, capture_output=True, text=True).stdout.split()
     MODULES.mkdir(parents=True, exist_ok=True)
@@ -33,8 +35,71 @@ def install_pointer():
     subprocess.run(["cc", "-O2", "-shared", "-fPIC", str(ROOT / "pointer.c"), "-o", str(built), *flags],
                    check=True)
     built.replace(MODULES / "libvemepointer.so")
-    ENVIRONMENT.parent.mkdir(parents=True, exist_ok=True)
-    ENVIRONMENT.write_text(f"GIO_EXTRA_MODULES={MODULES}${{GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}}\n")
+    return True
+
+
+def install_qt_decoration():
+    """Build the Qt 6 Wayland decoration plugin for traffic-light controls."""
+    cxx = shutil.which("g++") or shutil.which("c++")
+    moc = shutil.which("moc", path="/usr/lib/qt6:/usr/lib64/qt6:/usr/libexec/qt6") or shutil.which("moc")
+    if not cxx or not moc or not shutil.which("pkg-config"):
+        print("Skipped Qt 6 traffic lights: install g++, moc (qt6-base) and pkg-config.")
+        return False
+    probe = subprocess.run(["pkg-config", "--cflags", "--libs", "Qt6WaylandClient", "Qt6DBus"],
+                           capture_output=True, text=True)
+    if probe.returncode != 0:
+        print("Skipped Qt 6 traffic lights: install Qt6WaylandClient and Qt6DBus development files.")
+        return False
+    ver = subprocess.run(["pkg-config", "--modversion", "Qt6WaylandClient"],
+                         check=True, capture_output=True, text=True).stdout.strip()
+    core_ver = subprocess.run(["pkg-config", "--modversion", "Qt6Core"],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    gui_ver = subprocess.run(["pkg-config", "--modversion", "Qt6Gui"],
+                             check=True, capture_output=True, text=True).stdout.strip()
+    includedir = subprocess.run(["pkg-config", "--variable=includedir", "Qt6WaylandClient"],
+                                check=True, capture_output=True, text=True).stdout.strip()
+    private_dirs = [
+        Path(includedir) / "QtWaylandClient" / ver,
+        Path(includedir) / "QtWaylandClient" / ver / "QtWaylandClient",
+        Path(includedir) / "QtWaylandGlobal" / ver,
+        Path(includedir) / "QtWaylandGlobal" / ver / "QtWaylandGlobal",
+        Path(includedir) / "QtGui" / gui_ver,
+        Path(includedir) / "QtGui" / gui_ver / "QtGui",
+        Path(includedir) / "QtCore" / core_ver,
+        Path(includedir) / "QtCore" / core_ver / "QtCore",
+    ]
+    if not (private_dirs[0] / "QtWaylandClient/private/qwaylandabstractdecoration_p.h").exists():
+        print("Skipped Qt 6 traffic lights: QtWaylandClient private headers not found.")
+        return False
+    flags = probe.stdout.split()
+    inc_flags = [f"-I{d}" for d in private_dirs if d.exists()]
+    plugin_dir = QT_PLUGINS / "wayland-decoration-client"
+    plugin_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        moc_out = Path(tmp) / "qt_decoration.moc"
+        subprocess.run([moc, str(ROOT / "qt_decoration.cpp"), "-I", str(ROOT),
+                        *inc_flags, "-o", str(moc_out)], check=True)
+        # Replace atomically because running Qt apps have the old plugin mapped.
+        built = plugin_dir / "libveme.so.new"
+        subprocess.run([cxx, "-O2", "-std=c++17", "-shared", "-fPIC",
+                        f"-I{tmp}", f"-I{ROOT}", *inc_flags,
+                        str(ROOT / "qt_decoration.cpp"), "-o", str(built), *flags],
+                       check=True)
+        built.replace(plugin_dir / "libveme.so")
+    return True
+
+
+def write_environment(has_pointer, has_qt):
+    """Write session environment variables for installed Veme toolkit helpers."""
+    lines = []
+    if has_pointer:
+        lines.append(f"GIO_EXTRA_MODULES={MODULES}${{GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}}")
+    if has_qt:
+        lines.append(f"QT_PLUGIN_PATH={QT_PLUGINS}${{QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}}")
+        lines.append("QT_WAYLAND_DECORATION=veme")
+    if lines:
+        ENVIRONMENT.parent.mkdir(parents=True, exist_ok=True)
+        ENVIRONMENT.write_text("\n".join(lines) + "\n")
 
 
 def main():
@@ -66,7 +131,9 @@ def main():
     interface = Gio.Settings.new("org.gnome.desktop.interface")
     interface.set_string("font-name", "Cantarell 11")
     if args.gtk:
-        install_pointer()
+        has_pointer = install_pointer()
+        has_qt = install_qt_decoration()
+        write_environment(has_pointer, has_qt)
         GTK_DIR.mkdir(parents=True, exist_ok=True)
         for path, target in links.items():
             if not path.is_symlink():
