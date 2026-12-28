@@ -2,6 +2,10 @@
 
 A Material 3–inspired dark theme and extension for GNOME Shell 51. Veme pairs Aqua Splash (`#85CED1`) accents, dark aqua-tinted surfaces and Adwaita Sans with a floating dock, compact notifications and optional GTK window controls.
 
+![Veme dock preview with Dark tiles above Aqua tiles, including Show Apps and Trash](docs/dock-styles.png)
+
+Switch between **Dark tiles** (top) and **Aqua tiles** (bottom) in **Veme Settings → Appearance** after [installing the icon themes](#app-icons).
+
 ## Features
 
 - The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash is optional.

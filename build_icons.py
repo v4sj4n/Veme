@@ -82,7 +82,18 @@ def vim_glyph():
     return mask
 
 
+def app_grid():
+    mask = Image.new("L", (300, 300))
+    draw = ImageDraw.Draw(mask)
+    for x in (0, 112, 224):
+        for y in (0, 112, 224):
+            draw.ellipse((x, y, x + 75, y + 75), fill=255)
+    return mask
+
+
 def glyph(theme, name):
+    if name == "veme-show-apps":
+        return app_grid()
     if name == "gvim":
         return vim_glyph()
     if name in {"vkcube", "vkcubepp"}:
@@ -129,7 +140,7 @@ def build(theme_name=NAME):
     theme = Gtk.IconTheme.new()
     theme.set_search_path(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).get_search_path())
     theme.set_theme_name("Adwaita")
-    names = set()
+    names = {"veme-show-apps", "user-trash", "user-trash-full"}
     for app in Gio.AppInfo.get_all():
         if not app.should_show():
             continue
@@ -174,7 +185,7 @@ MinSize=16
 MaxSize=512
 Context=Applications
 """)
-    print(f"Generated {count}/{len(names)} app icons in {root}")
+    print(f"Generated {count}/{len(names)} icons in {root}")
 
 
 if __name__ == "__main__":
