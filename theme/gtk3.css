@@ -1,0 +1,119 @@
+/* Veme theme for legacy GTK3 applications */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color theme_bg_color #0e1414;
+@define-color theme_fg_color #e7f2f2;
+@define-color theme_base_color #131a1a;
+@define-color theme_text_color #e7f2f2;
+@define-color theme_selected_bg_color #85ced1;
+@define-color theme_selected_fg_color #0b3739;
+@define-color insensitive_bg_color #131a1a;
+@define-color insensitive_fg_color #87999a;
+@define-color insensitive_base_color #0b0f0f;
+@define-color theme_unfocused_bg_color #0e1414;
+@define-color theme_unfocused_fg_color #c3d4d5;
+@define-color theme_unfocused_base_color #131a1a;
+@define-color theme_unfocused_text_color #c3d4d5;
+@define-color borders rgba(210, 238, 240, 0.08);
+@define-color unfocused_borders rgba(210, 238, 240, 0.06);
+@define-color content_view_bg #131a1a;
+
+window,
+dialog,
+.background {
+  background-color: #0e1414;
+  color: #e7f2f2;
+}
+
+headerbar,
+.titlebar {
+  background-image: none;
+  background-color: #0e1414;
+  border-bottom: 1px solid rgba(210, 238, 240, 0.08);
+  box-shadow: none;
+}
+
+popover,
+popover.background,
+menu,
+.menu {
+  background-color: #1d2727;
+  border: 1px solid rgba(210, 238, 240, 0.08);
+}
+
+button:not(.flat):not(.titlebutton):not(.circular) {
+  background-image: none;
+  background-color: rgba(210, 238, 240, 0.06);
+  border-color: rgba(210, 238, 240, 0.08);
+  color: #e7f2f2;
+}
+
+button:not(.flat):not(.titlebutton):not(.circular):hover {
+  background-color: rgba(210, 238, 240, 0.11);
+}
+
+button:not(.flat):not(.titlebutton):not(.circular):active,
+button:not(.flat):not(.titlebutton):not(.circular):checked {
+  background-color: rgba(210, 238, 240, 0.15);
+}
+
+headerbar button.titlebutton,
+headerbar button.flat {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+headerbar button.titlebutton:hover,
+headerbar button.flat:hover {
+  background-color: rgba(210, 238, 240, 0.14);
+}
+
+headerbar button.titlebutton:active,
+headerbar button.flat:active,
+headerbar button.flat:checked {
+  background-color: rgba(210, 238, 240, 0.20);
+}
+
+entry,
+textview text,
+treeview.view {
+  background-color: #171e1e;
+  color: #e7f2f2;
+  border-color: rgba(210, 238, 240, 0.09);
+}
+
+list,
+listbox,
+.view {
+  background-color: #131a1a;
+  color: #e7f2f2;
+}
+
+/* Use a centered light while preserving the full title button target. */
+headerbar button.titlebutton.minimize,
+headerbar button.titlebutton.maximize,
+headerbar button.titlebutton.close,
+.titlebar button.titlebutton.minimize,
+.titlebar button.titlebutton.maximize,
+.titlebar button.titlebutton.close {
+  min-width: 14px;
+  min-height: 18px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 14px;
+  padding: 0;
+  margin: 0 -2px;
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  color: transparent;
+  -gtk-icon-shadow: none;
+}
+
+headerbar button.titlebutton.maximize:last-child,
+.titlebar button.titlebutton.maximize:last-child {
+  margin-right: 10px;
+}
+{{WINDOW_CONTROLS}}

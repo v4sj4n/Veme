@@ -33,7 +33,9 @@ class DockStyle {
         this.divider = new St.Widget({style_class: 'dash-separator', y_align: Clutter.ActorAlign.CENTER});
         container.add_child(this.divider);
         const trash = new Dash.DashItemContainer();
-        const icon = new St.Icon({icon_name: 'user-trash', style_class: 'overview-icon'});
+        const trashIcon = new St.Icon({icon_name: 'user-trash'});
+        const icon = new St.Bin({style_class: 'overview-icon', child: trashIcon});
+        this._trashBase = {icon: trashIcon, iconSize: dash.iconSize};
         const button = new St.Button({style_class: 'overview-tile', child: icon,
             track_hover: true, can_focus: true});
         button.connect('clicked', () => {
@@ -53,7 +55,8 @@ class DockStyle {
         container.add_child(trash);
         this.trash = trash;
         const resize = () => {
-            icon.icon_size = dash.iconSize;
+            this._trashBase.iconSize = dash.iconSize;
+            this._sizeTexture(this._trashBase);
             this.divider.height = Math.round(dash.iconSize * 0.76 * scale());
         };
         resize();
@@ -81,6 +84,8 @@ class DockStyle {
         for (const item of dash._box.get_children())
             this._prepare(item);
         dash._box.connectObject('child-added', (_, item) => this._prepare(item), trash);
+        St.ThemeContext.get_for_stage(global.stage).connectObject(
+            'notify::scale-factor', () => this._refreshTextures(), trash);
         this._oldBackgroundPivot = dash._background.get_pivot_point();
         dash._background.set_pivot_point(0.5, 0.5);
     }
@@ -98,7 +103,12 @@ class DockStyle {
         const showLabel = item.showLabel;
         item.label?.hide();
         item.showLabel = () => {};
-        this._prepared.set(item, {original, pivot, showLabel, growth: 0});
+        const base = item === this.trash ? this._trashBase : button._delegate?.icon;
+        const state = {original, pivot, showLabel, base, growth: 0};
+        this._prepared.set(item, state);
+        // BaseIcon replaces its St.Icon when the dash changes size.
+        base?._iconBin?.connectObject('notify::child', () => this._sizeTexture(base), this.trash);
+        this._sizeTexture(base);
         item.connectObject('destroy', () => this._prepared.delete(item), this.trash);
         if (this.desktop && button.app) {
             const activate = button.activate.bind(button);
@@ -119,7 +129,26 @@ class DockStyle {
         }
     }
 
+    // Request the texture once at peak zoom. Keep the actor at its normal
+    // layout size so animation only changes transforms, never reloads icons.
+    _sizeTexture(base, restore = false) {
+        const icon = base?.icon;
+        if (!(icon instanceof St.Icon))
+            return;
+        const size = base.iconSize;
+        const zoom = restore ? 0 : this.settings.get_int('magnification');
+        const side = zoom ? size * scale() : -1;
+        icon.set_size(side, side);
+        icon.icon_size = Math.ceil(size * (100 + zoom) / 100);
+    }
+
+    _refreshTextures() {
+        for (const {base} of this._prepared.values())
+            this._sizeTexture(base);
+    }
+
     update() {
+        this._refreshTextures();
         this.divider.visible = this.trash.visible = this.settings.get_boolean('show-trash');
         for (const [item, {original}] of this._prepared)
             item.child.cursor_type = this.settings.get_boolean('hand-cursor') ? pointer : original;
@@ -204,7 +233,9 @@ class DockStyle {
         dash._background.set_pivot_point(...this._oldBackgroundPivot);
         dash._box.clip_to_allocation = this._clip;
         dash.track_hover = this._oldHover;
-        for (const [item, {original, pivot, showLabel}] of this._prepared) {
+        for (const [item, state] of this._prepared) {
+            const {original, pivot, showLabel} = state;
+            this._sizeTexture(state.base, true);
             item.showLabel = showLabel;
             item.child.cursor_type = original;
             item.child.set_pivot_point(...pivot);
@@ -217,22 +248,28 @@ class DockStyle {
     }
 }
 
-export class FloatingDock {
-    constructor(settings) {
+class MonitorDock {
+    constructor(monitorIndex, settings, owner) {
+        this.monitorIndex = monitorIndex;
         this.settings = settings;
-        this._windows = new Map();
-        this.overview = new DockStyle(Main.overview.dash, null, settings);
+        this._owner = owner;
         const dash = this.dash = new Dash.Dash();
         dash.connect('destroy', () => { this._destroyed = true; });
         this.style = new DockStyle(dash, this, settings);
         this.edge = new St.Widget({reactive: true, track_hover: true});
         this._shown = false;
+        this.menuOpen = false;
         dash.opacity = 0;
         dash.translation_y = 160 * scale();
         Main.layoutManager.addChrome(dash, {affectsStruts: false});
         Main.layoutManager.addChrome(this.edge, {affectsStruts: false});
         dash.showAppsButton.toggle_mode = false;
-        dash.showAppsButton.connect('clicked', () => Main.overview.showApps());
+        dash.showAppsButton.connect('clicked', () => {
+            if (this._owner.onOverviewAction)
+                this._owner.onOverviewAction(this.monitorIndex, () => Main.overview.showApps());
+            else
+                Main.overview.showApps();
+        });
         this.edge.connect('notify::hover', () => this.syncVisibility());
         dash.connect('notify::hover', () => this.syncVisibility());
         // Recenter after allocation has finished. Moving the dash during
@@ -241,36 +278,33 @@ export class FloatingDock {
             if (this._placement || this._destroyed) return;
             this._placement = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                 this._placement = 0;
-                if (!this._destroyed) this._place();
+                if (!this._destroyed) this.place();
                 return GLib.SOURCE_REMOVE;
             });
         });
-        dash._box.connect('notify::allocation', () => this._queueGeometry());
+        dash._box.connect('notify::allocation', () => this._owner.queueGeometry());
         dash._box.connect('child-added', (_, item) => {
-            item.connectObject('notify::allocation', () => this._queueGeometry(), dash);
-            this._queueGeometry();
+            item.connectObject('notify::allocation', () => this._owner.queueGeometry(), dash);
+            this._owner.queueGeometry();
         });
-        dash._box.connect('child-removed', () => this._queueGeometry());
-        Main.layoutManager.connectObject('monitors-changed', () => this._place(), dash);
-        global.display.connectObject('in-fullscreen-changed', () => this.syncVisibility(),
-            'notify::focus-window', () => this._queueGeometry(), dash);
-        Main.overview.connectObject('showing', () => this.syncVisibility(),
-            'hidden', () => this.syncVisibility(), dash);
+        dash._box.connect('child-removed', () => this._owner.queueGeometry());
         this.update();
     }
 
+    get monitor() {
+        return Main.layoutManager.monitors[this.monitorIndex] ?? null;
+    }
+
     update(key) {
-        if (!key || ['magnification', 'show-trash', 'hand-cursor'].includes(key)) {
-            this.overview.update();
+        if (!key || ['magnification', 'show-trash', 'hand-cursor'].includes(key))
             this.style.update();
-        }
-        this._place();
+        this.place();
         this.syncVisibility();
     }
 
-    _place() {
-        const m = Main.layoutManager.primaryMonitor;
-        if (!m) return;
+    place() {
+        const m = this.monitor;
+        if (!m || this._destroyed) return;
         const s = scale();
         const d = this.dash;
         d.setMaxSize(m.width - (this.style.trash.visible ? 160 : 88) * s, 84 * s);
@@ -279,56 +313,33 @@ export class FloatingDock {
         const y = m.y + m.height;
         if (d.x !== x || d.y !== y - d.height)
             d.set_position(x, y - d.height);
-        this.edge.set_position(x, y - 2 * s);
-        this.edge.set_size(width, 2 * s);
-        this._queueGeometry();
+        this.edge.set_position(m.x, y - 2 * s);
+        this.edge.set_size(m.width, 2 * s);
+        this._owner.queueGeometry();
     }
 
-    _queueGeometry() {
-        if (this._later || this._destroyed) return;
-        this._later = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-            this._later = 0;
-            if (!this._destroyed) this._geometry();
-            return GLib.SOURCE_REMOVE;
-        });
-    }
-
-    _geometry() {
+    collectIconRects() {
+        const rects = new Map();
         const d = this.dash;
-        const live = new Set();
-        const enabled = this.settings.get_boolean('desktop-dock') && this.settings.get_boolean('minimize-animation');
-        for (const item of enabled ? d._box.get_children() : []) {
+        if (this._destroyed || !d || !d.get_stage())
+            return rects;
+        const size = d.iconSize * scale();
+        for (const item of d._box.get_children()) {
             const app = item.child?.app;
             if (!app || !item.has_allocation() || item.animatingOut) continue;
             const [x, y] = item.get_transformed_position();
-            const size = d.iconSize * scale();
-            const rect = new Mtk.Rectangle({
+            rects.set(app, new Mtk.Rectangle({
                 x: Math.round(x - item.translation_x + (item.width - size) / 2),
                 y: Math.round(y - d.translation_y + (item.height - size - 9 * scale()) / 2),
                 width: size, height: size,
-            });
-            for (const win of app.get_windows()) {
-                if (win.skip_taskbar) continue;
-                if (!this._windows.has(win)) {
-                    const [valid, previous] = win.get_icon_geometry();
-                    this._windows.set(win, valid ? previous : null);
-                    win.connectObject('unmanaged', () => this._windows.delete(win), d);
-                }
-                win.set_icon_geometry(rect);
-                live.add(win);
-            }
+            }));
         }
-        for (const [win, previous] of this._windows) {
-            if (live.has(win)) continue;
-            win.set_icon_geometry(previous);
-            win.disconnectObject(d);
-            this._windows.delete(win);
-        }
+        return rects;
     }
 
     // Pour windows into the visible icon, or off the screen edge while hidden.
     lampY(icon) {
-        const m = Main.layoutManager.primaryMonitor;
+        const m = this.monitor;
         return this._shown || !m ? icon.y : m.y + m.height;
     }
 
@@ -338,8 +349,9 @@ export class FloatingDock {
             GLib.source_remove(this._hideId);
             this._hideId = 0;
         }
-        const active = this.settings.get_boolean('desktop-dock') && !Main.overview.visible &&
-            !Main.layoutManager.primaryMonitor?.inFullscreen;
+        const m = this.monitor;
+        const active = !!m && this.settings.get_boolean('desktop-dock') &&
+            !Main.overview.visible && !m.inFullscreen;
         this.edge.visible = active;
         if (!active) {
             this._show(false, true);
@@ -368,14 +380,161 @@ export class FloatingDock {
     destroy() {
         this._destroyed = true;
         if (this._hideId) GLib.source_remove(this._hideId);
-        if (this._later) GLib.source_remove(this._later);
         if (this._placement) GLib.source_remove(this._placement);
-        for (const [win, previous] of this._windows)
-            win.set_icon_geometry(previous);
-        this._windows.clear();
-        this.overview.destroy();
+        this._hideId = 0;
+        this._placement = 0;
         this.style.destroy();
         this.edge.destroy();
         this.dash.destroy();
+    }
+}
+
+export class FloatingDock {
+    constructor(settings, onOverviewAction = null) {
+        this.settings = settings;
+        this.onOverviewAction = onOverviewAction;
+        this._windows = new Map();
+        this._docks = new Map();
+        this.overview = new DockStyle(Main.overview.dash, null, settings);
+        Main.layoutManager.connectObject('monitors-changed', () => {
+            this._syncMonitors();
+            this.queueGeometry();
+        }, this);
+        global.display.connectObject(
+            'in-fullscreen-changed', () => this.syncVisibility(),
+            'notify::focus-window', () => this.queueGeometry(),
+            'window-entered-monitor', () => this.queueGeometry(),
+            this);
+        Main.overview.connectObject(
+            'showing', () => this.syncVisibility(),
+            'hidden', () => this.syncVisibility(),
+            this);
+        this.update();
+    }
+
+    _primaryDock() {
+        return this._docks.get(Main.layoutManager.primaryIndex) ??
+            this._docks.values().next().value ?? null;
+    }
+
+    get dash() {
+        return this._primaryDock()?.dash ?? null;
+    }
+
+    get style() {
+        return this._primaryDock()?.style ?? null;
+    }
+
+    get edge() {
+        return this._primaryDock()?.edge ?? null;
+    }
+
+    _syncMonitors() {
+        if (this._destroyed) return;
+        const targets = new Set();
+        if (this.settings.get_boolean('all-displays')) {
+            for (const monitor of Main.layoutManager.monitors)
+                targets.add(monitor.index);
+        } else if (Main.layoutManager.primaryMonitor) {
+            targets.add(Main.layoutManager.primaryIndex);
+        }
+        for (const [index, dock] of this._docks) {
+            if (!targets.has(index)) {
+                dock.destroy();
+                this._docks.delete(index);
+            }
+        }
+        for (const index of targets) {
+            if (!this._docks.has(index))
+                this._docks.set(index, new MonitorDock(index, this.settings, this));
+        }
+    }
+
+    update(key) {
+        if (!key || ['magnification', 'show-trash', 'hand-cursor'].includes(key))
+            this.overview.update();
+        if (!key || key === 'all-displays')
+            this._syncMonitors();
+        for (const dock of this._docks.values())
+            dock.update(key);
+        this.queueGeometry();
+    }
+
+    queueGeometry() {
+        if (this._later || this._destroyed) return;
+        this._later = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._later = 0;
+            if (!this._destroyed) this._geometry();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _geometry() {
+        const live = new Set();
+        const enabled = this.settings.get_boolean('desktop-dock') &&
+            this.settings.get_boolean('minimize-animation');
+        const primary = this._primaryDock();
+        if (enabled && primary) {
+            const rectsByDock = new Map();
+            const apps = new Set();
+            for (const [index, dock] of this._docks) {
+                const rects = dock.collectIconRects();
+                rectsByDock.set(index, rects);
+                for (const app of rects.keys())
+                    apps.add(app);
+            }
+            for (const app of apps) {
+                for (const win of app.get_windows()) {
+                    if (win.skip_taskbar) continue;
+                    const monIndex = win.get_monitor();
+                    const rect = rectsByDock.get(monIndex)?.get(app) ??
+                        rectsByDock.get(primary.monitorIndex)?.get(app);
+                    if (!rect) continue;
+                    if (!this._windows.has(win)) {
+                        const [valid, previous] = win.get_icon_geometry();
+                        this._windows.set(win, valid ? previous : null);
+                        win.connectObject('unmanaged', () => this._windows.delete(win), this);
+                    }
+                    win.set_icon_geometry(rect);
+                    live.add(win);
+                }
+            }
+        }
+        for (const [win, previous] of this._windows) {
+            if (live.has(win)) continue;
+            win.set_icon_geometry(previous);
+            win.disconnectObject(this);
+            this._windows.delete(win);
+        }
+    }
+
+    // Pour windows into the visible icon on their monitor, or off the edge while hidden.
+    lampY(icon, window) {
+        const dock = (window ? this._docks.get(window.get_monitor()) : null) ?? this._primaryDock();
+        return dock ? dock.lampY(icon) : icon.y;
+    }
+
+    syncVisibility() {
+        if (this._destroyed) return;
+        for (const dock of this._docks.values())
+            dock.syncVisibility();
+    }
+
+    destroy() {
+        this._destroyed = true;
+        if (this._later) GLib.source_remove(this._later);
+        this._later = 0;
+        Main.layoutManager.disconnectObject(this);
+        global.display.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        for (const [win, previous] of this._windows) {
+            win.set_icon_geometry(previous);
+            win.disconnectObject(this);
+        }
+        this._windows.clear();
+        for (const dock of this._docks.values())
+            dock.destroy();
+        this._docks.clear();
+        this.overview.destroy();
     }
 }

@@ -1,0 +1,58 @@
+/* Veme base for GTK 4 apps without libadwaita */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+@import url("../gtk-4.0/gtk.css");
+
+window.background,
+headerbar,
+.titlebar:not(.default-decoration) {
+  background-color: #0e1414;
+  background-image: none;
+  color: #e7f2f2;
+}
+
+headerbar {
+  border-bottom: 1px solid rgba(210, 238, 240, 0.08);
+  box-shadow: none;
+}
+
+windowcontrols {
+  border-spacing: 3px;
+}
+
+.view,
+list,
+listview,
+columnview,
+textview text {
+  background-color: #131a1a;
+  color: #e7f2f2;
+}
+
+entry,
+spinbutton {
+  background-color: #171e1e;
+  border-color: rgba(210, 238, 240, 0.09);
+  color: #e7f2f2;
+}
+
+popover > contents,
+popover > arrow {
+  background-color: #1d2727;
+  border-color: rgba(210, 238, 240, 0.08);
+}
+
+button.text-button {
+  background-image: none;
+  background-color: rgba(210, 238, 240, 0.06);
+  border-color: rgba(210, 238, 240, 0.08);
+  color: #e7f2f2;
+}
+
+button.text-button:hover {
+  background-color: rgba(210, 238, 240, 0.11);
+}
+
+button.text-button:active,
+button.text-button:checked {
+  background-color: rgba(210, 238, 240, 0.15);
+}
