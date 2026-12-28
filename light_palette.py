@@ -87,6 +87,11 @@ def stock(css):
         selector, body = match.groups()
         if STOCK_SKIP.search(selector):
             return match[0]
+        # GNOME has a dark dot for days with events. Today's sits on the accent color.
+        if "calendar-day-with-events" in selector and "calendar-today" not in selector:
+            body = body.replace("calendar-today.svg", "calendar-today-light.svg")
+        if "candidate-box" in selector:
+            body = body.replace("color: white", f"color: {INK}")
         if not STATUS.search(body):
             body = HEX.sub(lambda m: STOCK.get(m[0].lower(), m[0]), body)
         body = RGBA.sub(tone, body)

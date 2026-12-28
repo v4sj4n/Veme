@@ -8,6 +8,10 @@ A Material 3–inspired theme and extension for GNOME Shell 51, in dark and ligh
 | --- | --- |
 | [![GNOME app grid with dark Veme tiles and workspace previews](docs/apps.png)](docs/apps.png) | [![Quick Settings open above the Veme desktop](docs/quick.png)](docs/quick.png) |
 
+| Light style | Light app grid |
+| --- | --- |
+| [![Veme's light style with a pale top bar, dock and windows](docs/light.png)](docs/light.png) | [![App grid with light tiles and dark teal glyphs](docs/light-apps.png)](docs/light-apps.png) |
+
 The [Waves wallpaper](docs/waves.svg) is optional. Installing Veme keeps your current background.
 
 ## Features

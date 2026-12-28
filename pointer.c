@@ -10,7 +10,7 @@
 #define LOAD(name) (name = dlsym(RTLD_DEFAULT, #name))
 
 static GSettings *settings;
-static int retries = 20;
+static int quick_retries = 20;
 
 /* GTK 4 */
 static gpointer (*gtk_widget_get_cursor)(gpointer);
@@ -115,16 +115,22 @@ start(gpointer data)
 {
     guint (*major)(void) = dlsym(RTLD_DEFAULT, "gtk_get_major_version");
     /* GTK registers this class when it creates the first widget. A service such as the file
-     * chooser can run for hours before that, so create the class as soon as GTK 4 is ready. */
+     * chooser can run for hours before that, so create the class as soon as GTK is ready. */
     gboolean (*initialized)(void) = dlsym(RTLD_DEFAULT, "gtk_is_initialized");
     GType (*widget_type)(void) = dlsym(RTLD_DEFAULT, "gtk_widget_get_type");
-    if (initialized && initialized() && widget_type)
+    gpointer (*display)(void) = dlsym(RTLD_DEFAULT, "gdk_display_get_default");
+    gboolean ready = initialized ? initialized() : display && display();
+    if (major && ready && widget_type)
         g_type_class_ref(widget_type());
     GType type = g_type_from_name("GtkWidget");
     /* Scripts, such as GNOME's extension settings, load GTK itself after this first runs. */
     if (!major || !type || !g_type_class_peek(type)) {
-        if (retries-- > 0)
+        if (quick_retries > 0) {
+            quick_retries--;
             g_timeout_add(250, start, NULL);
+        } else if (major) {
+            g_timeout_add_seconds(10, start, NULL);
+        }
         return G_SOURCE_REMOVE;
     }
 

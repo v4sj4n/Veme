@@ -2,6 +2,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Mtk from 'gi://Mtk';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -269,6 +270,8 @@ class MonitorDock {
         this._owner = owner;
         const dash = this.dash = new Dash.Dash();
         dash.connect('destroy', () => { this._destroyed = true; });
+        // The overview fades its dash back in after a drag, which would show a hidden dock.
+        dash._onWindowDragBegin = dash._onWindowDragEnd = () => {};
         this.style = new DockStyle(dash, this, settings);
         this.edge = new St.Widget({reactive: true, track_hover: true});
         this._shown = false;
@@ -383,11 +386,17 @@ class MonitorDock {
         if (this._shown === show && !instant) return;
         this._shown = show;
         if (!show) this.style.zoom(null, instant);
+        // A hidden dock can lie on the display below, where it must not take the pointer.
+        if (show) Shell.util_set_hidden_from_pick(this.dash, false);
         this.dash.ease({
             translation_y: show ? 0 : this.dash.height + 40 * scale(),
             opacity: show ? 255 : 0,
             duration: instant || !motion() ? 0 : show ? 215 : 180,
             mode: show ? Clutter.AnimationMode.EASE_OUT_CUBIC : Clutter.AnimationMode.EASE_IN_QUAD,
+            onComplete: () => {
+                if (!this._destroyed && !this._shown)
+                    Shell.util_set_hidden_from_pick(this.dash, true);
+            },
         });
     }
 
@@ -420,8 +429,8 @@ export class FloatingDock {
         }
         this._refreshTrash();
         Main.layoutManager.connectObject('monitors-changed', () => {
-            this._syncMonitors();
-            this.queueGeometry();
+            // Displays can also move or change size and keep their index.
+            this.update();
         }, this);
         global.display.connectObject(
             'in-fullscreen-changed', () => this.syncVisibility(),

@@ -15,12 +15,13 @@ export class HandCursor {
         this._lastActor = null;
         this._enabled = settings.get_boolean('hand-cursor');
 
-        this._eventsId = global.stage.connect('captured-event', (stage, event) => {
+        // An open menu grabs input away from the stage, but not from its event filters.
+        this._filterId = Clutter.Event.add_filter(global.stage, event => {
             // Clutter does not send ENTER to every ancestor when the pointer
             // crosses between siblings, so also check for a new motion target.
             const type = event.type();
             if (this._enabled && (type === Clutter.EventType.ENTER || type === Clutter.EventType.MOTION)) {
-                const actor = stage.get_event_actor(event);
+                const actor = global.stage.get_event_actor(event);
                 if (actor !== this._lastActor?.deref()) {
                     this._lastActor = actor ? new WeakRef(actor) : null;
                     this.apply(actor);
@@ -84,7 +85,7 @@ export class HandCursor {
 
     destroy() {
         this._grid.disconnect(this._loadedId);
-        global.stage.disconnect(this._eventsId);
+        Clutter.Event.remove_filter(this._filterId);
         this.reset();
         this._grid = null;
         this._settings = null;

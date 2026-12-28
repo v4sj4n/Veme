@@ -31,15 +31,17 @@ export class ActiveOverview {
             return original.call(search);
         });
 
+        // A touchpad swipe opens the overview without calling show().
+        const active = this;
+        this._injections.overrideMethod(this._controls, 'gestureBegin', original => function (tracker) {
+            active._chooseMonitor();
+            return original.call(this, tracker);
+        });
+
         this._origShow = Main.overview.show;
         const show = this._origShow.bind(Main.overview);
         this._show = state => {
-            if (this._settings.get_boolean('all-displays')) {
-                if (!Main.overview._shown)
-                    this._applyMonitor(this._forcedIndex ?? this._getActiveMonitorIndex());
-            } else {
-                this._applyMonitor(Main.layoutManager.primaryIndex);
-            }
+            this._chooseMonitor();
             return show(state);
         };
         Main.overview.show = this._show;
@@ -99,6 +101,13 @@ export class ActiveOverview {
         } finally {
             this._forcedIndex = null;
         }
+    }
+
+    _chooseMonitor() {
+        if (!this._settings.get_boolean('all-displays'))
+            this._applyMonitor(Main.layoutManager.primaryIndex);
+        else if (!Main.overview._shown)
+            this._applyMonitor(this._forcedIndex ?? this._getActiveMonitorIndex());
     }
 
     _getActiveMonitorIndex() {

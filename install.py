@@ -18,14 +18,14 @@ EXTENSION = Path.home() / ".local/share/gnome-shell/extensions" / UUID
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 GTK_DIR = CONFIG / "gtk-4.0"
 MODULES = Path.home() / ".local/lib/veme/gio-modules"
+ICON_HELPER = Path.home() / ".local/lib/veme/build_icons.py"
 QT_PLUGINS = Path.home() / ".local/lib/veme/qt6-plugins"
 ENVIRONMENT = CONFIG / "environment.d/60-veme.conf"
 
 
 def install_icon_watcher():
-    helper = Path.home() / ".local/lib/veme/build_icons.py"
-    helper.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ROOT / helper.name, helper)
+    ICON_HELPER.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / ICON_HELPER.name, ICON_HELPER)
     units = CONFIG / "systemd/user"
     units.mkdir(parents=True, exist_ok=True)
     for unit in ("veme-icons.path", "veme-icons.service"):
@@ -153,10 +153,14 @@ def main():
             if os.path.lexists(path) and not (path.is_symlink() and path.resolve() == target.resolve()):
                 sys.exit(f"Preserving existing stylesheet at {path}. Back it up or omit --gtk.")
 
-    if args.icons:
+    # Keep the icons complete on upgrades too: newer versions add styles and dock controls.
+    icons = Path.home() / ".local/share/icons"
+    upgrade = not args.stage_only and any((icons / name / "index.theme").exists()
+                                          for name in ("Veme-Dark", "Veme-Aqua"))
+    if args.icons or upgrade:
         import build_icons
         for style in build_icons.STYLES:
-            build_icons.build(style)
+            build_icons.build(style, missing_only=not args.icons)
     build_veme.main()
     schemas = EXTENSION / "schemas"
     schemas.mkdir(parents=True, exist_ok=True)
@@ -174,6 +178,8 @@ def main():
         install_icon_watcher()
         if interface.get_string("icon-theme") not in build_icons.STYLES:
             interface.set_string("icon-theme", build_icons.NAME)
+    elif upgrade and ICON_HELPER.exists():
+        shutil.copyfile(ROOT / "build_icons.py", ICON_HELPER)
     interface.set_string("font-name", "Adwaita Sans 11")
     if args.gtk:
         has_pointer = install_pointer()

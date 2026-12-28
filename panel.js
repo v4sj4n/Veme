@@ -230,7 +230,8 @@ export class PrimaryPanel {
         entry.lastRule = rule;
         entry.applying = true;
         try {
-            button.set_style(`${original}${rule}`);
+            entry.applied = `${original}${rule}`;
+            button.set_style(entry.applied);
             refreshStyleClass(button);
         } finally {
             entry.applying = false;
@@ -259,6 +260,7 @@ export class PrimaryPanel {
         const entry = {
             original: button.get_style() ?? '',
             lastRule: '',
+            applied: '',
             applying: false,
             styleId: 0,
             heightId: 0,
@@ -270,10 +272,11 @@ export class PrimaryPanel {
             if (entry.applying || !this._spacingActors?.has(button))
                 return;
             const curr = button.get_style() ?? '';
-            if (!curr.includes(this._spacingRule(button))) {
+            if (curr !== entry.applied)
                 entry.original = curr;
-                this._queueSpacingRefresh(button);
-            }
+            else if (this._spacingRule(button) === entry.lastRule)
+                return;
+            this._queueSpacingRefresh(button);
         });
         entry.heightId = button.connect('notify::height', () => {
             if (!this._spacingActors?.has(button) || !this._isAppsPillButton(button))
