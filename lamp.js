@@ -113,7 +113,7 @@ export class Lamp {
         const bounds = window.get_frame_rect();
         const frame = {x: bounds.x - rect.x, y: bounds.y - rect.y,
             width: bounds.width, height: bounds.height};
-        const slot = {x: icon.x - rect.x, y: this._dock.lampY(icon) - rect.y, width: icon.width};
+        const slot = {x: icon.x - rect.x, y: this._dock.lampY(icon, window) - rect.y, width: icon.width};
         // The funnel needs room below the top edge. Keep GNOME's animation otherwise.
         if (slot.y - frame.y < icon.height)
             return;

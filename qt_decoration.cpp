@@ -119,7 +119,7 @@ QList<ButtonKind> parseButtonSide(const QString &side)
 
 QFont parseTitlebarFont(const QString &desc)
 {
-    // GNOME formats fonts like "Cantarell Bold 11".
+    // GNOME formats fonts like "Adwaita Sans Bold 11".
     QStringList parts = desc.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     int pointSize = 11;
     bool bold = true;
@@ -152,7 +152,7 @@ QFont parseTitlebarFont(const QString &desc)
         }
     }
 
-    const QString family = parts.isEmpty() ? QStringLiteral("Cantarell") : parts.join(QLatin1Char(' '));
+    const QString family = parts.isEmpty() ? QStringLiteral("Adwaita Sans") : parts.join(QLatin1Char(' '));
     QFont font(family, pointSize);
     font.setBold(bold);
     font.setItalic(italic);
@@ -204,7 +204,7 @@ private:
 
     QList<ButtonKind> m_leftButtons;
     QList<ButtonKind> m_rightButtons{ButtonKind::Close, ButtonKind::Minimize, ButtonKind::Maximize};
-    QFont m_titleFont{QStringLiteral("Cantarell"), 11, QFont::Bold};
+    QFont m_titleFont{QStringLiteral("Adwaita Sans"), 11, QFont::Bold};
 
     ButtonKind m_hovered = ButtonKind::None;
     ButtonKind m_pressed = ButtonKind::None;

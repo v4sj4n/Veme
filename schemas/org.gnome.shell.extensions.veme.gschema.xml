@@ -11,6 +11,7 @@
     <key name="lamp-duration" type="i"><range min="150" max="1500"/><default>500</default></key>
     <key name="hand-cursor" type="b"><default>true</default></key>
     <key name="status-area-spacing" type="i"><range min="0" max="16"/><default>4</default></key>
+    <key name="all-displays" type="b"><default>true</default></key>
     <key name="banner-top" type="i"><range min="0" max="100"/><default>10</default></key>
     <key name="banner-right" type="i"><range min="0" max="100"/><default>10</default></key>
     <key name="banner-duration" type="i"><range min="0" max="600"/><default>200</default></key>

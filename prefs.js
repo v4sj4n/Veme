@@ -1,8 +1,46 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+function addIconChooser(section) {
+    const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const themes = [
+        ['Veme-Dark', 'Dark tiles'],
+        ['Veme-Aqua', 'Aqua tiles'],
+        ['Adwaita', 'Adwaita'],
+    ].filter(([id]) => id === 'Adwaita' || GLib.file_test(
+        GLib.build_filenamev([GLib.get_user_data_dir(), 'icons', id, 'index.theme']),
+        GLib.FileTest.IS_REGULAR));
+    const model = Gtk.StringList.new(themes.map(([, label]) => label));
+    const row = new Adw.ComboRow({
+        title: 'App icon theme',
+        subtitle: themes.length === 3 ? 'Applies across GNOME' :
+            'Run python3 install.py --icons to install both Veme styles',
+        model,
+    });
+    function sync() {
+        const current = desktop.get_string('icon-theme');
+        let index = themes.findIndex(([id]) => id === current);
+        if (index < 0) {
+            index = themes.length;
+            themes.push([current, current]);
+            model.append(current);
+        }
+        row.selected = index;
+    }
+    sync();
+    row.connect('notify::selected', () => {
+        const id = themes[row.selected]?.[0];
+        if (id && id !== desktop.get_string('icon-theme'))
+            desktop.set_string('icon-theme', id);
+    });
+    desktop.connect('changed::icon-theme', sync);
+    desktop.bind_writable('icon-theme', row, 'sensitive', false);
+    section.add(row);
+}
 
 export default class VemePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -29,6 +67,7 @@ export default class VemePreferences extends ExtensionPreferences {
             section.add(row);
             return row;
         }
+        addIconChooser(group('Appearance'));
         const dock = group('Dock');
         toggle(dock, 'desktop-dock', 'Show on desktop', 'The overview always includes the dock');
         toggle(dock, 'autohide', 'Hide automatically', 'Move the pointer to the bottom edge to reveal the dock');
@@ -55,6 +94,10 @@ export default class VemePreferences extends ExtensionPreferences {
             '-i', 'dialog-information-symbolic', '-e', 'Veme', 'Your notification preview is ready.'],
         Gio.SubprocessFlags.NONE));
         notifications.add(preview);
+
+        const displays = group('Displays');
+        toggle(displays, 'all-displays', 'Show on all displays',
+            'Show the top bar and dock on extra displays. Open folders on the pointer display.');
 
         const topBar = group('Top bar');
         spin(topBar, 'status-area-spacing', 'Status icon spacing (px)', 1,

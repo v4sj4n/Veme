@@ -102,8 +102,28 @@ def write_environment(has_pointer, has_qt):
         ENVIRONMENT.write_text("\n".join(lines) + "\n")
 
 
+EXTENSION_FILES = (
+    "metadata.json",
+    "extension.js",
+    "display.js",
+    "cursor.js",
+    "panel.js",
+    "indicatorMirror.js",
+    "workspaceIndicators.js",
+    "extraPanels.js",
+    "overview.js",
+    "folders.js",
+    "switcher.js",
+    "notifications.js",
+    "dock.js",
+    "lamp.js",
+    "prefs.js",
+)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--icons", action="store_true", help="Install both icon styles and select Aqua unless Dark is active")
     parser.add_argument("--gtk", action="store_true", help="Select Veme for GTK 3 and link GTK 4 styles")
     parser.add_argument("--stage-only", action="store_true", help="Install files without changing desktop settings")
     args = parser.parse_args()
@@ -116,20 +136,26 @@ def main():
             if os.path.lexists(path) and not (path.is_symlink() and path.resolve() == target.resolve()):
                 sys.exit(f"Preserving existing stylesheet at {path}. Back it up or omit --gtk.")
 
+    if args.icons:
+        import build_icons
+        build_icons.build()
+        build_icons.build(build_icons.DARK)
     build_veme.main()
     schemas = EXTENSION / "schemas"
     schemas.mkdir(parents=True, exist_ok=True)
     for schema in (ROOT / "schemas").glob("*.gschema.xml"):
         shutil.copyfile(schema, schemas / schema.name)
     subprocess.run(["glib-compile-schemas", "--strict", str(schemas)], check=True)
-    for name in ("metadata.json", "extension.js", "dock.js", "lamp.js", "prefs.js"):
+    for name in EXTENSION_FILES:
         shutil.copyfile(ROOT / name, EXTENSION / name)
     print(f"Installed {UUID} in {EXTENSION}")
     if args.stage_only:
         return
 
     interface = Gio.Settings.new("org.gnome.desktop.interface")
-    interface.set_string("font-name", "Cantarell 11")
+    if args.icons and interface.get_string("icon-theme") != build_icons.DARK:
+        interface.set_string("icon-theme", build_icons.NAME)
+    interface.set_string("font-name", "Adwaita Sans 11")
     if args.gtk:
         has_pointer = install_pointer()
         has_qt = install_qt_decoration()
@@ -142,7 +168,7 @@ def main():
         interface.set_string("color-scheme", "prefer-dark")
         wm = Gio.Settings.new("org.gnome.desktop.wm.preferences")
         wm.set_string("button-layout", "appmenu:close,minimize,maximize")
-        wm.set_string("titlebar-font", "Cantarell Bold 11")
+        wm.set_string("titlebar-font", "Adwaita Sans Bold 11")
 
     shell = Gio.Settings.new("org.gnome.shell")
     enabled = shell.get_strv("enabled-extensions")
