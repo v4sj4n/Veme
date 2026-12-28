@@ -74,7 +74,6 @@ export default class VemePreferences extends ExtensionPreferences {
         const delay = spin(dock, 'hide-delay', 'Hide delay (ms)', 20);
         settings.bind('autohide', delay, 'sensitive', Gio.SettingsBindFlags.GET);
         spin(dock, 'magnification', 'Magnification (%)', 2, 'Icons grow gradually as the pointer approaches. Set to zero to disable.');
-        toggle(dock, 'show-trash', 'Show Trash at the end');
         toggle(dock, 'click-minimize', 'Click the focused app to minimize');
         const animate = toggle(dock, 'minimize-animation', 'Animate windows toward their icons');
         const lamp = toggle(dock, 'lamp-effect', 'Lamp effect',

@@ -53,10 +53,8 @@ class VemeExtraPanelWidget extends St.Widget {
         this._staticButtons = [];
 
         this._leftBox = new St.BoxLayout({name: 'panelLeft', style_class: 'veme-panel-pill'});
-        this._centerBox = new St.BoxLayout({name: 'panelCenter'});
         this._rightBox = new St.BoxLayout({name: 'panelRight', style_class: 'veme-panel-right'});
         this.add_child(this._leftBox);
-        this.add_child(this._centerBox);
         this.add_child(this._rightBox);
 
         this._initActivities();
@@ -155,7 +153,8 @@ class VemeExtraPanelWidget extends St.Widget {
 
         this._clockButton = button;
         this._staticButtons.push(button);
-        this._centerBox.add_child(button);
+        // Always on the left. Notchbar adds the weather after it.
+        this._leftBox.add_child(button);
     }
 
     _initAppsPill() {
@@ -280,25 +279,11 @@ class VemeExtraPanelWidget extends St.Widget {
         const allocWidth = box.x2 - box.x1;
         const allocHeight = box.y2 - box.y1;
         const [, leftW] = this._leftBox.get_preferred_width(-1);
-        const [, centerW] = this._centerBox.get_preferred_width(-1);
         const [, rightW] = this._rightBox.get_preferred_width(-1);
 
-        const monitor = Main.layoutManager.monitors[this._monitorIndex];
-        let centerOffset = 0;
-        if (monitor) {
-            const workArea = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
-            centerOffset = 2 * (workArea.x - monitor.x) + workArea.width - monitor.width;
-        }
-
-        const sideWidth = Math.max(0, (allocWidth - centerW + centerOffset) / 2);
+        const sideWidth = allocWidth / 2;
         const rtl = this.get_text_direction() === Clutter.TextDirection.RTL;
         allocateEdgeBox(this._leftBox, allocWidth, allocHeight, sideWidth, leftW, rtl);
-        this._centerBox.allocate(new Clutter.ActorBox({
-            x1: Math.ceil(sideWidth),
-            y1: 0,
-            x2: Math.ceil(sideWidth) + centerW,
-            y2: allocHeight,
-        }));
         allocateEdgeBox(this._rightBox, allocWidth, allocHeight, sideWidth, rightW, !rtl);
     }
 });

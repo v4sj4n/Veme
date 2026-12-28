@@ -22,6 +22,22 @@ QT_PLUGINS = Path.home() / ".local/lib/veme/qt6-plugins"
 ENVIRONMENT = CONFIG / "environment.d/60-veme.conf"
 
 
+def install_icon_watcher():
+    helper = Path.home() / ".local/lib/veme/build_icons.py"
+    helper.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / helper.name, helper)
+    units = CONFIG / "systemd/user"
+    units.mkdir(parents=True, exist_ok=True)
+    for unit in ("veme-icons.path", "veme-icons.service"):
+        shutil.copyfile(ROOT / unit, units / unit)
+    if not shutil.which("systemctl"):
+        print("Automatic icon updates require a systemd user session.")
+        return
+    subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "--user", "enable", "--now",
+                    "veme-icons.path", "veme-icons.service"], check=True)
+
+
 def install_pointer():
     """Build the GIO module that gives GTK buttons a hand cursor."""
     if not shutil.which("cc") or not shutil.which("pkg-config"):
@@ -153,8 +169,10 @@ def main():
         return
 
     interface = Gio.Settings.new("org.gnome.desktop.interface")
-    if args.icons and interface.get_string("icon-theme") != build_icons.DARK:
-        interface.set_string("icon-theme", build_icons.NAME)
+    if args.icons:
+        install_icon_watcher()
+        if interface.get_string("icon-theme") != build_icons.DARK:
+            interface.set_string("icon-theme", build_icons.NAME)
     interface.set_string("font-name", "Adwaita Sans 11")
     if args.gtk:
         has_pointer = install_pointer()

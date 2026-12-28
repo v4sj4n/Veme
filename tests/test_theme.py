@@ -19,22 +19,36 @@ class ThemeTests(unittest.TestCase):
         diff = ImageChops.difference(tile.convert("RGB"), gradient)
         self.assertIsNone(diff.getbbox())
 
+    def test_trash_states(self):
+        empty = icons.trash_glyph(False)
+        full = icons.trash_glyph(True)
+        for glyph, expected in [(empty, 0), (full, 255)]:
+            self.assertEqual(glyph.getpixel((glyph.width // 2, glyph.height // 2)), expected)
+
     def test_styles_coexist(self):
         app = Mock(spec=icons.Gio.AppInfo)
         app.get_icon.return_value = icons.Gio.ThemedIcon.new("gvim")
         app.should_show.return_value = True
+        hidden = [Mock(spec=icons.Gio.AppInfo) for _ in range(2)]
+        for item, name in zip(hidden, ("org.gnome.Shell.Extensions", "bluetooth")):
+            item.get_icon.return_value = icons.Gio.ThemedIcon.new(name)
+            item.should_show.return_value = False
         with TemporaryDirectory() as tmp, \
                 patch.object(icons.GLib, "get_user_data_dir", return_value=tmp), \
-                patch.object(icons.Gio.AppInfo, "get_all", return_value=[app]):
+                patch.object(icons.Gio.AppInfo, "get_all", return_value=[app, *hidden]):
             for name in (icons.NAME, icons.DARK):
                 icons.build(name)
+            with patch.object(icons, "glyph", side_effect=AssertionError("rebuilt existing icon")):
+                icons.build(icons.DARK, missing_only=True)
             for name in (icons.NAME, icons.DARK):
                 folder = Path(tmp) / "icons" / name
                 self.assertIn("Inherits=Adwaita,hicolor", (folder / "index.theme").read_text())
                 for control in ("veme-show-apps", "user-trash", "user-trash-full"):
-                    with Image.open(folder / f"256x256/apps/{control}.png") as tile:
-                        self.assertEqual(tile.size, (256, 256))
-                        self.assertEqual(tile.getpixel((0, 0))[3], 0)
+                    with Image.open(folder / f"256x256/apps/{control}.png") as icon:
+                        self.assertEqual(icon.size, (256, 256))
+                        self.assertEqual(icon.getpixel((128, 16))[3], 0)
+                self.assertTrue((folder / "256x256/apps/org.gnome.Shell.Extensions.png").exists())
+                self.assertFalse((folder / "256x256/apps/bluetooth.png").exists())
                 with Image.open(folder / "256x256/apps/gvim.png") as image:
                     self.assertEqual(image.size, (256, 256))
                     self.assertEqual(image.getpixel((0, 0))[3], 0)

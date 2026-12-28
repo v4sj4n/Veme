@@ -147,6 +147,10 @@ class DockStyle {
         icon.icon_size = Math.ceil(size * (100 + zoom) / 100);
     }
 
+    setTrashFull(full) {
+        this._trashBase.icon.icon_name = full ? 'user-trash-full' : 'user-trash';
+    }
+
     _refreshTextures() {
         for (const {base} of this._prepared.values())
             this._sizeTexture(base);
@@ -154,7 +158,6 @@ class DockStyle {
 
     update() {
         this._refreshTextures();
-        this.divider.visible = this.trash.visible = this.settings.get_boolean('show-trash');
         for (const [item, {original}] of this._prepared)
             item.child.cursor_type = this.settings.get_boolean('hand-cursor') ? pointer : original;
         this.zoom(null, true);
@@ -301,7 +304,7 @@ class MonitorDock {
     }
 
     update(key) {
-        if (!key || ['magnification', 'show-trash', 'hand-cursor'].includes(key))
+        if (!key || ['magnification', 'hand-cursor'].includes(key))
             this.style.update();
         this.place();
         this.syncVisibility();
@@ -312,7 +315,7 @@ class MonitorDock {
         if (!m || this._destroyed) return;
         const s = scale();
         const d = this.dash;
-        d.setMaxSize(m.width - (this.style.trash.visible ? 160 : 88) * s, 84 * s);
+        d.setMaxSize(m.width - 160 * s, 84 * s);
         const width = d.width;
         const x = m.x + Math.round((m.width - width) / 2);
         const y = m.y + m.height;
@@ -401,6 +404,15 @@ export class FloatingDock {
         this._windows = new Map();
         this._docks = new Map();
         this.overview = new DockStyle(Main.overview.dash, null, settings);
+        this._trash = Gio.File.new_for_uri('trash:///');
+        this._trashFull = false;
+        try {
+            this._trashMonitor = this._trash.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+            this._trashMonitor.connect('changed', () => this._refreshTrash());
+        } catch {
+            // Some sessions have no GVfs trash backend.
+        }
+        this._refreshTrash();
         Main.layoutManager.connectObject('monitors-changed', () => {
             this._syncMonitors();
             this.queueGeometry();
@@ -415,6 +427,28 @@ export class FloatingDock {
             'hidden', () => this.syncVisibility(),
             this);
         this.update();
+    }
+
+    // One asynchronous count for the overview and every display. Ignore stale
+    // replies when several items are moved or restored together.
+    _refreshTrash() {
+        this._trashQuery?.cancel();
+        const query = this._trashQuery = new Gio.Cancellable();
+        this._trash.query_info_async('trash::item-count', Gio.FileQueryInfoFlags.NONE,
+            GLib.PRIORITY_DEFAULT, query, (file, result) => {
+                if (query.is_cancelled())
+                    return;
+                let info;
+                try {
+                    info = file.query_info_finish(result);
+                } catch {
+                    return;
+                }
+                this._trashFull = info.get_attribute_uint32('trash::item-count') > 0;
+                this.overview.setTrashFull(this._trashFull);
+                for (const dock of this._docks.values())
+                    dock.style.setTrashFull(this._trashFull);
+            });
     }
 
     _primaryDock() {
@@ -450,13 +484,16 @@ export class FloatingDock {
             }
         }
         for (const index of targets) {
-            if (!this._docks.has(index))
-                this._docks.set(index, new MonitorDock(index, this.settings, this));
+            if (!this._docks.has(index)) {
+                const dock = new MonitorDock(index, this.settings, this);
+                dock.style.setTrashFull(this._trashFull);
+                this._docks.set(index, dock);
+            }
         }
     }
 
     update(key) {
-        if (!key || ['magnification', 'show-trash', 'hand-cursor'].includes(key))
+        if (!key || ['magnification', 'hand-cursor'].includes(key))
             this.overview.update();
         if (!key || key === 'all-displays')
             this._syncMonitors();
@@ -527,6 +564,8 @@ export class FloatingDock {
 
     destroy() {
         this._destroyed = true;
+        this._trashMonitor?.cancel();
+        this._trashQuery?.cancel();
         if (this._later) GLib.source_remove(this._later);
         this._later = 0;
         Main.layoutManager.disconnectObject(this);

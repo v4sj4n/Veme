@@ -2,13 +2,17 @@
 
 A Material 3–inspired dark theme and extension for GNOME Shell 51. Veme pairs Aqua Splash (`#85CED1`) accents, dark aqua-tinted surfaces and Adwaita Sans with a floating dock, compact notifications and optional GTK window controls.
 
-![Veme dock preview with Dark tiles above Aqua tiles, including Show Apps and Trash](docs/dock-styles.png)
+![Veme desktop with a pill-shaped top bar, a compact notification, Veme preferences, Calculator and the floating dock](docs/desktop.png)
 
-Switch between **Dark tiles** (top) and **Aqua tiles** (bottom) in **Veme Settings → Appearance** after [installing the icon themes](#app-icons).
+| App grid | Quick Settings |
+| --- | --- |
+| [![GNOME app grid with dark Veme tiles and workspace previews](docs/apps.png)](docs/apps.png) | [![Quick Settings open above the Veme desktop](docs/quick.png)](docs/quick.png) |
+
+The [Waves wallpaper](docs/waves.svg) is optional. Installing Veme keeps your current background.
 
 ## Features
 
-- The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash is optional.
+- The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash last, both as plain glyphs without a tile. Trash changes between empty and filled as you move or restore files.
 - With Show on all displays enabled, app folders and new Files windows open on the display under the pointer. Esc closes the app grid directly when no search or dialog is active.
 - Icons magnify continuously with pointer distance and rise above window previews. No hover tiles or tooltip bubbles.
 - Clicking the focused app minimizes it. Windows pour into their dock icons with a macOS-style lamp effect and rise back out when restored.
@@ -34,6 +38,8 @@ Re-run the installer after pulling changes or upgrading GNOME Shell. Veme uses S
 
 ## App icons
 
+![Veme dock preview with Dark tiles above Aqua tiles, including Show Apps and Trash](docs/dock-styles.png)
+
 Run `python3 install.py --icons` in your GNOME session to install both styles.
 This requires Pillow and GTK 4 Python bindings. In **Extensions → Veme → Settings → Appearance**,
 choose **Dark tiles**, **Aqua tiles**, or **Adwaita**. Changes apply across GNOME immediately.
@@ -41,8 +47,10 @@ choose **Dark tiles**, **Aqua tiles**, or **Adwaita**. Changes apply across GNOM
 The generator uses installed symbolic icons where available and adapts full-color
 artwork for other apps. It leaves original assets untouched. Adwaita supplies
 unthemed icons. Launchers with absolute icon paths and apps that draw their own
-icons can bypass the theme. Run `python3 build_icons.py` for Aqua or `python3 build_icons.py --dark` for Dark after installing
-new apps. To switch back, run `gsettings set org.gnome.desktop.interface icon-theme Adwaita`.
+icons can bypass the theme. With `--icons`, a systemd user path unit watches common desktop launcher directories,
+including Flatpak exports. It generates missing tiles on changes and at login.
+Run `python3 build_icons.py --sync` to check manually, or
+`systemctl --user disable --now veme-icons.path veme-icons.service` to stop automatic updates. To switch back, run `gsettings set org.gnome.desktop.interface icon-theme Adwaita`.
 
 ## Disable
 
