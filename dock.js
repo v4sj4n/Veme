@@ -6,6 +6,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {isLight} from './appearance.js';
 
 const scale = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
@@ -14,6 +15,32 @@ const themedGlyph = name => isLight() ? `${name}-light` : name;
 const pointer = Clutter.CursorType.POINTER;
 const motion = () => St.Settings.get().enable_animations &&
     St.Settings.get().reduced_motion !== St.ReducedMotion.REDUCE;
+
+function openTrash() {
+    Gio.AppInfo.launch_default_for_uri_async('trash:///', global.create_app_launch_context(0, -1),
+        null, (_, result) => {
+            try {
+                Gio.AppInfo.launch_default_for_uri_finish(result);
+            } catch (error) {
+                Main.notifyError('Could not open Trash', error.message);
+            }
+        });
+}
+
+// Files asks for confirmation and shows the progress.
+function emptyTrash() {
+    const timestamp = new GLib.Variant('u', global.get_current_time());
+    Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/FileOperations2',
+        'org.gnome.Nautilus.FileOperations2', 'EmptyTrash',
+        new GLib.Variant('(ba{sv})', [true, {timestamp}]),
+        null, Gio.DBusCallFlags.NONE, -1, null, (connection, result) => {
+            try {
+                connection.call_finish(result);
+            } catch (error) {
+                Main.notifyError('Could not empty Trash', error.message);
+            }
+        });
+}
 
 // Use GNOME's own app items, favorites, running indicators, menus and drag handlers.
 class DockStyle {
@@ -42,22 +69,14 @@ class DockStyle {
         this._trashBase = {icon: trashIcon, iconSize: dash.iconSize};
         const button = new St.Button({style_class: 'overview-tile', child: icon,
             track_hover: true, can_focus: true});
-        button.connect('clicked', () => {
-            Gio.AppInfo.launch_default_for_uri_async('trash:///', global.create_app_launch_context(0, -1),
-                null, (_, result) => {
-                    try {
-                        Gio.AppInfo.launch_default_for_uri_finish(result);
-                    } catch (error) {
-                        Main.notifyError('Could not open Trash', error.message);
-                    }
-                });
-        });
+        button.connect('clicked', openTrash);
         trash.setChild(button);
         trash.setLabelText('Trash');
         trash.show(false);
 
         container.add_child(trash);
         this.trash = trash;
+        this._initTrashMenu(button);
         const resize = () => {
             this._trashBase.iconSize = dash.iconSize;
             this._sizeTexture(this._trashBase);
@@ -92,6 +111,47 @@ class DockStyle {
             'notify::scale-factor', () => this._refreshTextures(), trash);
         this._oldBackgroundPivot = dash._background.get_pivot_point();
         dash._background.set_pivot_point(0.5, 0.5);
+    }
+
+    _initTrashMenu(button) {
+        const menu = new PopupMenu.PopupMenu(button, 0.5, St.Side.BOTTOM);
+        menu.actor.hide();
+        Main.uiGroup.add_child(menu.actor);
+        const manager = new PopupMenu.PopupMenuManager(button);
+        manager.addMenu(menu);
+        const close = () => {
+            if (Main.overview.visible)
+                Main.overview.hide();
+        };
+        menu.addAction('Open', () => {
+            close();
+            openTrash();
+        });
+        this._emptyItem = menu.addAction('Empty Trash…', () => {
+            close();
+            emptyTrash();
+        });
+        this._emptyItem.setSensitive(false);
+        menu.connect('open-state-changed', (_, open) => {
+            button[open ? 'add_style_pseudo_class' : 'remove_style_pseudo_class']('active');
+            if (this.desktop) {
+                this.desktop.menuOpen = open;
+                this.desktop.syncVisibility();
+            }
+        });
+        const popup = () => menu.open();
+        button.connect('button-press-event', (_, event) => {
+            if (event.get_button() !== Clutter.BUTTON_SECONDARY)
+                return Clutter.EVENT_PROPAGATE;
+            popup();
+            return Clutter.EVENT_STOP;
+        });
+        button.connect('popup-menu', () => {
+            popup();
+            menu.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        });
+        Main.overview.connectObject('hiding', () => menu.close(), button);
+        this._trashMenu = menu;
     }
 
     _prepare(item) {
@@ -153,6 +213,7 @@ class DockStyle {
 
     setTrashFull(full) {
         this._trashFull = full;
+        this._emptyItem.setSensitive(full);
         const name = full ? 'user-trash-full' : 'user-trash';
         this._trashBase.icon.set({icon_name: themedGlyph(name), fallback_icon_name: name});
     }
@@ -257,6 +318,8 @@ class DockStyle {
         }
         dash._dashContainer.set_child_at_index(dash._showAppsIcon, -1);
         dash.showAppsButton.cursor_type = this._cursor;
+        this._trashMenu.close({animate: false});
+        this._trashMenu.destroy();
         this.trash.destroy();
         this.divider.destroy();
         this._prepared.clear();
