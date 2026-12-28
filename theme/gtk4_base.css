@@ -1,5 +1,5 @@
 /* Veme base for GTK 4 apps without libadwaita */
-@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+@import url("resource:///org/gtk/libgtk/theme/Default/gtk.css");
 @import url("../gtk-4.0/gtk.css");
 
 window.background,
