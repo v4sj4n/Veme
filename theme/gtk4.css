@@ -63,7 +63,8 @@
   list.boxed-list > row:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
   button.raised, button.suggested-action, button.destructive-action { border-radius: 999px; }
   popover > contents { border-radius: 18px; }
-  .navigation-sidebar > row { border-radius: 999px; }
+  /* Half the height of a row with one line. A taller one is no pill. */
+  .navigation-sidebar > row { border-radius: 18px; }
   switch:checked slider { background-color: #0b3739; }
 
   list.boxed-list > row:not(:last-child) {
@@ -147,6 +148,9 @@
     background-color: rgba(210, 238, 240, 0.05);
   }
 }
+
+/* No line around windows: at a fractional scale it breaks up at the corners. The shadow is enough. */
+window.csd { outline-color: transparent; }
 
 /* macOS-style title buttons. Keep the clickable area larger than the light. */
 windowcontrols > button,
