@@ -31,6 +31,10 @@ class ThemeTests(unittest.TestCase):
             for name in (icons.NAME, icons.DARK):
                 folder = Path(tmp) / "icons" / name
                 self.assertIn("Inherits=Adwaita,hicolor", (folder / "index.theme").read_text())
+                for control in ("veme-show-apps", "user-trash", "user-trash-full"):
+                    with Image.open(folder / f"256x256/apps/{control}.png") as tile:
+                        self.assertEqual(tile.size, (256, 256))
+                        self.assertEqual(tile.getpixel((0, 0))[3], 0)
                 with Image.open(folder / "256x256/apps/gvim.png") as image:
                     self.assertEqual(image.size, (256, 256))
                     self.assertEqual(image.getpixel((0, 0))[3], 0)

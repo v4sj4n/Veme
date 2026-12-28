@@ -135,6 +135,11 @@ class DockStyle {
         const icon = base?.icon;
         if (!(icon instanceof St.Icon))
             return;
+        if (base === this.dash._showAppsIcon.icon) {
+            // Keep Shell's symbolic grid as the fallback outside Veme themes.
+            icon.fallback_icon_name = restore ? null : 'view-app-grid-symbolic';
+            icon.icon_name = restore ? 'view-app-grid-symbolic' : 'veme-show-apps';
+        }
         const size = base.iconSize;
         const zoom = restore ? 0 : this.settings.get_int('magnification');
         const side = zoom ? size * scale() : -1;
