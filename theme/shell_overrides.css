@@ -14,11 +14,15 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: transparent;
 }
 
+/* St draws a shadow wider than the room it reserves, and what is painted into a buffer, as menus are,
+   loses the rest at a hard edge. The transparent outlines next to the shadows reserve that room. */
+
 #panel .veme-panel-pill {
   background-color: rgba(32, 44, 45, 0.88);
   border: 1px solid rgba(210, 238, 240, 0.16);
   border-radius: 999px;
   box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  outline: 24px solid transparent;
   margin: 3px 0;
   padding: 0 2px;
   spacing: 2px;
@@ -182,6 +186,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   border: 1px solid rgba(210, 238, 240, 0.16);
   border-radius: 999px;
   box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  outline: 24px solid transparent;
   margin: 3px 0;
   padding: 0 7px;
   spacing: 3px;
@@ -193,6 +198,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: rgba(43, 59, 59, 0.92);
   border-color: rgba(210, 238, 240, 0.22);
   box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  outline: 24px solid transparent;
 }
 
 #panel #panelCenter .panel-button.clock-display:active .clock-display-box,
@@ -200,6 +206,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: rgba(50, 69, 70, 0.95);
   border-color: rgba(133, 206, 209, 0.32);
   box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.42);
+  outline: 24px solid transparent;
 }
 
 #panel #panelCenter .panel-button.clock-display .clock,
@@ -236,6 +243,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #1d2727;
   border: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.38);
+  outline: 37px solid transparent;
   color: #e7f2f2;
 }
 
@@ -387,6 +395,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #212d2d;
   border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.38);
+  outline: 25px solid transparent;
 }
 
 .notification-banner:hover {
@@ -490,6 +499,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #212d2d;
   border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.38);
+  outline: 25px solid transparent;
 }
 
 .veme-compact-banner .message-box {
@@ -584,6 +594,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #1d2727;
   border: 1px solid rgba(210, 238, 240, 0.08);
   box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.46);
+  outline: 63px solid transparent;
   color: #e7f2f2;
 }
 
@@ -614,6 +625,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   padding: 16px;
   border: 1px solid rgba(210, 238, 240, 0.06);
   box-shadow: 0 8px 22px 0 rgba(0, 0, 0, 0.38);
+  outline: 46px solid transparent;
 }
 
 .quick-settings .quick-toggle,
@@ -685,6 +697,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #232f30;
   border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 12px 28px 0 rgba(0, 0, 0, 0.75);
+  outline: 60px solid transparent;
 }
 
 #dash .dash-background {
@@ -694,6 +707,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   padding: 6px 9px;
   margin-bottom: 9px;
   box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.48);
+  outline: 37px solid transparent;
 }
 
 #dash .dash-item-container .show-apps,
@@ -746,6 +760,7 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: #1d2727;
   border: 1px solid rgba(210, 238, 240, 0.09);
   box-shadow: 0 16px 40px 2px rgba(0, 0, 0, 0.8);
+  outline: 86px solid transparent;
 }
 
 .switcher-list .item-box:selected,

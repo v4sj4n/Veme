@@ -17,8 +17,8 @@ The [Waves wallpaper](docs/waves.svg) is optional. Installing Veme keeps your cu
 ## Features
 
 - Light and dark styles follow GNOME's **Dark Style** switch in Quick Settings, or **Style** in Veme's settings. The top bar, dock, overview, menus and GTK apps change together. Open GTK 3 apps follow as well.
-- The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash last, both as plain glyphs without a tile. Trash changes between empty and filled as you move or restore files.
-- With Show on all displays enabled, app folders and new Files windows open on the display under the pointer. Esc closes the app grid directly when no search or dialog is active.
+- The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash last, both as plain glyphs without a tile. Trash changes between empty and filled as you move or restore files. Right-click it to open or empty it.
+- With Show on all displays enabled, app folders and new Files windows open on the display under the pointer, and so do the calendar (Super+M) and quick settings (Super+S). Esc closes the app grid directly when no search or dialog is active.
 - Icons magnify continuously with pointer distance and rise above window previews. No hover tiles or tooltip bubbles.
 - Clicking the focused app minimizes it. Windows pour into their dock icons with a macOS-style lamp effect and rise back out when restored.
 - Banners fade down at the top right with adjustable spacing, duration and title visibility.

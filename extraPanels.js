@@ -3,9 +3,9 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
-import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
+import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {spacingRule, squareIconPaddingRule, syncPillVisibility} from './display.js';
+import {getPointerMonitor, spacingRule, squareIconPaddingRule, syncPillVisibility} from './display.js';
 import {findStatusIndicator, mirrorIndicatorActor} from './indicatorMirror.js';
 import {WorkspaceIndicators} from './workspaceIndicators.js';
 
@@ -296,6 +296,18 @@ export class ExtraPanels {
         this._sourceAppsPill = sourceAppsPill;
         this._panels = [];
         this._reanchored = new Map();
+        // Super+M and Super+S open their menus on the display under the pointer.
+        this._injections = new InjectionManager();
+        const {dateMenu, quickSettings} = Main.panel.statusArea;
+        for (const [method, indicator, key] of [
+            ['toggleCalendar', dateMenu, '_clockButton'],
+            ['toggleQuickSettings', quickSettings, '_controlButton'],
+        ]) {
+            this._injections.overrideMethod(Main.panel, method, original => () => {
+                if (!this._toggleAtPointer(indicator?.menu, key))
+                    original.call(Main.panel);
+            });
+        }
         Main.layoutManager.connectObject('monitors-changed', () => this.sync(), this);
         this.sync();
     }
@@ -331,31 +343,51 @@ export class ExtraPanels {
         }
     }
 
+    /** Closes an open menu, or opens it on an extra display. False if the primary display is the one to use. */
+    _toggleAtPointer(menu, key) {
+        if (!menu)
+            return false;
+        if (menu.isOpen) {
+            menu.close();
+            return true;
+        }
+        const {index} = getPointerMonitor();
+        const button = this._panels.find(({panel}) => panel._monitorIndex === index)?.panel[key];
+        // Not on a display whose bar is hidden, as below a fullscreen window.
+        if (!button?.mapped)
+            return false;
+        this.toggleMenu(menu, button);
+        menu.actor.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
+        return true;
+    }
+
     toggleMenu(menu, actor) {
         if (!menu || !actor)
             return;
         const existing = this._reanchored.get(menu);
         if (menu.isOpen) {
             const sameActor = existing?.actor === actor;
-            menu.close(sameActor ? BoxPointer.PopupAnimation.FULL : BoxPointer.PopupAnimation.NONE);
+            menu.close({animate: sameActor});
             if (sameActor)
                 return;
         }
         this._restoreMenu(menu);
         const origSource = menu.sourceActor;
-        const origArrow = menu._arrowAlignment;
-        actor.add_style_pseudo_class('active');
+        // Not 'active', which St.Button takes away when the click ends.
+        actor.add_style_pseudo_class('checked');
         const closedId = menu.connect('open-state-changed', (_, open) => {
             if (!open)
                 this._restoreMenu(menu);
         });
         const destroyId = actor.connect('destroy', () => {
-            menu.close(BoxPointer.PopupAnimation.NONE);
+            menu.close({animate: false});
             this._restoreMenu(menu, true);
         });
-        this._reanchored.set(menu, {origSource, origArrow, actor, closedId, destroyId});
+        this._reanchored.set(menu, {origSource, actor, closedId, destroyId});
         menu.sourceActor = actor;
-        menu.open(BoxPointer.PopupAnimation.FULL);
+        menu.open();
+        // The button on the primary display marks itself active with its menu, wherever that opens.
+        origSource?.remove_style_pseudo_class('active');
     }
 
     _restoreMenu(menu, destroyed = false) {
@@ -366,16 +398,16 @@ export class ExtraPanels {
         menu.disconnect(state.closedId);
         if (state.actor && !destroyed) {
             state.actor.disconnect(state.destroyId);
-            state.actor.remove_style_pseudo_class('active');
+            state.actor.remove_style_pseudo_class('checked');
         }
+        // Its box stays here while it fades out, and moves when the menu opens again.
         menu.sourceActor = state.origSource;
-        menu._boxPointer?.setPosition(state.origSource, state.origArrow);
     }
 
     _clearPanels() {
         for (const menu of [...this._reanchored.keys()]) {
             if (menu.isOpen)
-                menu.close(BoxPointer.PopupAnimation.NONE);
+                menu.close({animate: false});
             this._restoreMenu(menu);
         }
         for (const {box} of this._panels) {
@@ -386,6 +418,7 @@ export class ExtraPanels {
     }
 
     destroy() {
+        this._injections.clear();
         Main.layoutManager.disconnectObject(this);
         this._clearPanels();
         this._settings = null;
