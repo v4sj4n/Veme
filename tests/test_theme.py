@@ -45,6 +45,11 @@ class ThemeTests(unittest.TestCase):
             for name in icons.STYLES:
                 folder = Path(tmp) / "icons" / name
                 self.assertIn("Inherits=Adwaita,hicolor", (folder / "index.theme").read_text())
+                folder_svg = (folder / "scalable/places/folder.svg").read_text().lower()
+                self.assertIn(icons.FOLDER_COLORS["#a4caee"], folder_svg)
+                for places in (folder / "scalable/places").iterdir():
+                    svg = places.read_text().lower()
+                    self.assertFalse([c for c in icons.FOLDER_COLORS if c in svg], places.name)
                 for control in icons.CONTROLS:
                     with Image.open(folder / f"256x256/apps/{control}.png") as icon:
                         self.assertEqual(icon.size, (256, 256))

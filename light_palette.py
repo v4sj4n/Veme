@@ -47,7 +47,7 @@ VEME = {
     "#cfdfe0": "#2c4546", "#c3d4d5": "#3a5354", "#bbcecf": "#3f595a", "#a4bbbc": "#506a6b",
     "#87999a": "#7b8f90", "#d7f2f3": "#0d4245", "#e0f4f5": "#0d4245",
     # Accent, dark enough for white text and for use on light surfaces
-    "#85ced1": "#1c7378", "#a3dfe2": "#165f63", "#0b3739": WHITE, "#072d2f": WHITE,
+    "#85ced1": "#1c7378", "#a3dfe2": "#165f63", "#0b3739": WHITE, "#3b858c": WHITE, "#072d2f": WHITE,
     "#0e3d40": WHITE, "#d3f0f1": "#1c7378", "#c5e8ea": "#1c7378", "#bfe5e7": "#1c7378",
     # Errors
     "#ffb4ab": "#ba1a1a", "#68000b": WHITE, "#3b1b20": "#ffedea",

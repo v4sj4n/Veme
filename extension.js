@@ -5,6 +5,7 @@ import {FloatingDock} from './dock.js';
 import {ExtraPanels} from './extraPanels.js';
 import {ActiveFolders} from './folders.js';
 import {Lamp} from './lamp.js';
+import {RoundedCovers} from './media.js';
 import {ActiveNotifications, CompactNotifications} from './notifications.js';
 import {ActiveOverview} from './overview.js';
 import {PrimaryPanel} from './panel.js';
@@ -33,6 +34,7 @@ export default class VemeExtension extends Extension {
             new ActiveFolders(settings),
             new ActiveSwitcher(settings),
             new ActiveNotifications(settings),
+            new RoundedCovers(),
             dock,
             new Lamp(settings, dock),
             new ExtraPanels(settings, onOverviewAction, primaryPanel.appsPill),

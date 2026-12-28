@@ -582,7 +582,7 @@ export class FloatingDock {
 
     queueGeometry() {
         if (this._later || this._destroyed) return;
-        this._later = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        this._later = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
             this._later = 0;
             if (!this._destroyed) this._geometry();
             return GLib.SOURCE_REMOVE;

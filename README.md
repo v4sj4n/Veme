@@ -22,6 +22,8 @@ The [Waves wallpaper](docs/waves.svg) is optional. Installing Veme keeps your cu
 - Icons magnify continuously with pointer distance and rise above window previews. No hover tiles or tooltip bubbles.
 - Clicking the focused app minimizes it. Windows pour into their dock icons with a macOS-style lamp effect and rise back out when restored.
 - Banners fade down at the top right with adjustable spacing, duration and title visibility.
+- The media controls beside the calendar are a compact card with a rounded album cover and a highlighted play button.
+- Optional icon styles add matching app tiles and flat aqua folders. See [App icons](#app-icons).
 - App icons, Shell buttons and buttons in GTK 3 and GTK 4 apps use hand cursors.
 - The GTK theme adds red, orange and green controls on the right. Hovering lightens a control and shows its ×, − or □ symbol. With `--gtk`, Veme also builds a Qt 6 Wayland decoration plugin so Qt apps such as Stacer match. Apps that draw their own controls may look different.
 
@@ -50,7 +52,8 @@ This requires Pillow and GTK 4 Python bindings. In **Extensions → Veme → Set
 choose **Match the style** (dark tiles in the dark style, light tiles in the light one), **Aqua tiles**, or **Adwaita**. Changes apply across GNOME immediately.
 
 The generator uses installed symbolic icons where available and adapts full-color
-artwork for other apps. It leaves original assets untouched. Adwaita supplies
+artwork for other apps. Folders in Files and other apps are Adwaita's, recolored
+in flat aqua. It leaves original assets untouched. Adwaita supplies
 unthemed icons. Launchers with absolute icon paths and apps that draw their own
 icons can bypass the theme. With `--icons`, a systemd user path unit watches common desktop launcher directories,
 including Flatpak exports. It generates missing tiles on changes and at login.

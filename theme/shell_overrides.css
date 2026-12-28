@@ -489,6 +489,106 @@ stage { font-family: "Adwaita Sans", sans-serif; }
   background-color: rgba(210, 238, 240, 0.13);
 }
 
+/* Now playing: a card like the ones beside the calendar, with a main play button */
+.message-view .message.media-message {
+  border-radius: 12px;
+}
+
+.message.media-message {
+  padding: 8px 10px;
+  background-color: #263232;
+  border-color: rgba(210, 238, 240, 0.07);
+  box-shadow: none;
+}
+
+.message.media-message:hover {
+  background-color: #2b3636;
+  border-color: rgba(210, 238, 240, 0.11);
+}
+
+/* The app is secondary to the track: a sharp icon beside a quiet name */
+.media-message .message-header {
+  padding: 0 1px 6px;
+  font-size: 0.86em;
+}
+
+.media-message .message-header .message-source-icon {
+  icon-size: 18px;
+  -st-icon-style: regular; /* Symbolic icons lose their color here. */
+}
+
+.media-message .message-header .message-header-content {
+  spacing: 7px;
+  padding-bottom: 0;
+  margin-left: 2px;
+}
+
+.media-message .message-header .message-header-content .message-source-title {
+  font-weight: normal;
+  color: #a4bbbc;
+}
+
+.media-message .message-box {
+  spacing: 10px;
+}
+
+.media-message .message-box .message-icon {
+  icon-size: 56px;
+}
+
+.media-message .message-box .message-icon.message-themed-icon {
+  min-width: 56px;
+  min-height: 56px;
+  icon-size: 24px !important;
+  background-color: #1d5054;
+  color: #d7f2f3;
+  border: none;
+}
+
+.media-message .message-box .message-content {
+  padding-top: 8px;
+  spacing: 3px;
+}
+
+.media-message .message-box .message-content .message-title {
+  font-size: 1em;
+}
+
+.media-message .message-box .message-content .message-body {
+  font-size: 0.9em;
+  color: #a4bbbc;
+}
+
+/* The middle button. The outer two are the first and last child. */
+.media-message .message-media-control {
+  margin: 9px 4px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: #85ced1;
+  color: #0b3739;
+}
+
+.media-message .message-media-control:hover { background-color: #a3dfe2; }
+.media-message .message-media-control:active { background-color: #bfe5e7; }
+
+.media-message .message-media-control:first-child,
+.media-message .message-media-control:last-child {
+  margin: 9px 0;
+  padding: 0 9px;
+  background-color: transparent;
+  color: #e7f2f2;
+}
+
+.media-message .message-media-control:first-child:hover,
+.media-message .message-media-control:last-child:hover {
+  background-color: rgba(210, 238, 240, 0.1);
+}
+
+.media-message .message-media-control:first-child:active,
+.media-message .message-media-control:last-child:active {
+  background-color: rgba(210, 238, 240, 0.16);
+}
+
 /* Single-row ultra-compact toast banner (icon + single text line + x) */
 .veme-compact-banner {
   padding: 6px 10px;
@@ -641,7 +741,6 @@ stage { font-family: "Adwaita Sans", sans-serif; }
 
 .quick-settings .quick-toggle:checked,
 .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked,
-.calendar .calendar-day.calendar-today,
 .toggle-switch:checked {
   background-color: #85ced1;
   color: #0b3739;
@@ -649,10 +748,23 @@ stage { font-family: "Adwaita Sans", sans-serif; }
 
 .quick-settings .quick-toggle:checked:hover,
 .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
-.calendar .calendar-day.calendar-today:hover,
 .toggle-switch:checked:hover {
   background-color: #a3dfe2;
   color: #072d2f;
+}
+
+/* GNOME marks today's text color !important. Use the color of the folder emblems. */
+.calendar .calendar-day.calendar-today,
+.calendar .calendar-day.calendar-today:focus,
+.calendar .calendar-day.calendar-today:active {
+  background-color: #85ced1;
+  color: #3b858c !important;
+}
+
+.calendar .calendar-day.calendar-today:hover,
+.calendar .calendar-day.calendar-today:focus:hover,
+.calendar .calendar-day.calendar-today:active:hover {
+  background-color: #a3dfe2;
 }
 
 .toggle-switch:checked .handle {

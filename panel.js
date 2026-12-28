@@ -190,6 +190,9 @@ export class PrimaryPanel {
         this._spacingActors = new Map();
         this._spacingPending = new Set();
         this._spacingIdle = 0;
+        // Dedicated owner for spacing signal connections, so disconnectObject
+        // doesn't interfere with pill-visibility handlers that use `this`.
+        this._spacingOwner = {};
         const boxes = this._rightPills?.length
             ? this._rightPills
             : (Main.panel._rightBox ? [Main.panel._rightBox] : []);
@@ -262,39 +265,35 @@ export class PrimaryPanel {
             lastRule: '',
             applied: '',
             applying: false,
-            styleId: 0,
-            heightId: 0,
-            destroyId: 0,
         };
         this._spacingActors.set(button, entry);
-        // Explicit signal IDs avoid touching pill-visibility handlers.
-        entry.styleId = button.connect('style-changed', () => {
-            if (entry.applying || !this._spacingActors?.has(button))
-                return;
-            const curr = button.get_style() ?? '';
-            if (curr !== entry.applied)
-                entry.original = curr;
-            else if (this._spacingRule(button) === entry.lastRule)
-                return;
-            this._queueSpacingRefresh(button);
-        });
-        entry.heightId = button.connect('notify::height', () => {
-            if (!this._spacingActors?.has(button) || !this._isAppsPillButton(button))
-                return;
-            if (this._spacingRule(button) !== entry.lastRule)
-                this._setSpacingStyle(button);
-        });
-        entry.destroyId = button.connect('destroy', () => {
-            this._spacingPending?.delete(button);
-            this._spacingActors?.delete(button);
-        });
+        button.connectObject(
+            'style-changed', () => {
+                if (entry.applying || !this._spacingActors?.has(button))
+                    return;
+                const curr = button.get_style() ?? '';
+                if (curr !== entry.applied)
+                    entry.original = curr;
+                else if (this._spacingRule(button) === entry.lastRule)
+                    return;
+                this._queueSpacingRefresh(button);
+            },
+            'notify::height', () => {
+                if (!this._spacingActors?.has(button) || !this._isAppsPillButton(button))
+                    return;
+                if (this._spacingRule(button) !== entry.lastRule)
+                    this._setSpacingStyle(button);
+            },
+            'destroy', () => {
+                this._spacingPending?.delete(button);
+                this._spacingActors?.delete(button);
+            },
+            this._spacingOwner);
         this._setSpacingStyle(button);
     }
 
     _restoreSpacingEntry(button, entry) {
-        button.disconnect(entry.styleId);
-        button.disconnect(entry.heightId);
-        button.disconnect(entry.destroyId);
+        button.disconnectObject(this._spacingOwner);
         button.set_style(entry.original || null);
         refreshStyleClass(button);
     }
@@ -336,7 +335,7 @@ export class PrimaryPanel {
             this._restoreSpacingEntry(button, entry);
         this._spacingPending?.clear();
         this._spacingActors?.clear();
-        this._spacingPending = this._spacingActors = this._spacingBoxes = null;
+        this._spacingPending = this._spacingActors = this._spacingBoxes = this._spacingOwner = null;
     }
 
     _initClockIndicator() {

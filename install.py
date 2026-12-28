@@ -132,6 +132,7 @@ EXTENSION_FILES = (
     "folders.js",
     "switcher.js",
     "notifications.js",
+    "media.js",
     "dock.js",
     "lamp.js",
     "prefs.js",

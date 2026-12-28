@@ -1,6 +1,7 @@
-"""Generate Veme's app tiles from installed desktop launchers."""
+"""Generate Veme's app tiles from installed desktop launchers, and folders from Adwaita's."""
 import argparse
 import os
+import re
 from pathlib import Path
 from io import BytesIO
 
@@ -23,6 +24,12 @@ STYLES = {
     NAME: ([(0, "#d7f2f3"), (297, "#85ced1"), (SIZE, "#478e95")], .32, DEEP_INK, AQUA_INK),
     DARK: ([(0, "#34494a"), (256, "#1b292a"), (SIZE, "#111c1e")], .21, AQUA_INK, AQUA_INK),
     LIGHT: ([(0, "#e4f3f3"), (256, "#cbe5e6"), (SIZE, "#b1d5d7")], .21, TEAL_INK, TEAL_INK),
+}
+# Adwaita's folder blues in Aqua, the same in every style: the back with its emblem, then the front.
+# The rest shade the front's glossy lower edge. They match the front here, so it stays flat.
+FOLDER_COLORS = {
+    "#438de6": "#3b858c",
+    "#a4caee": "#a5dcdf", "#62a0ea": "#a5dcdf", "#afd4ff": "#a5dcdf", "#c0d5ea": "#a5dcdf",
 }
 # Dock controls are bare glyphs, so they stand apart from the app tiles.
 # The -light ones have dark ink in every style, for the light dock.
@@ -171,12 +178,37 @@ def glyph(theme, name):
     return ImageOps.contain(mask.crop(bounds), (extent, extent), Image.Resampling.LANCZOS)
 
 
+def build_folders(theme, theme_name):
+    """Recolor Adwaita's folders, and report whether any file changed."""
+    pattern = re.compile("|".join(FOLDER_COLORS), re.IGNORECASE)
+    dest = Path(GLib.get_user_data_dir()) / "icons" / theme_name / "scalable/places"
+    source = next((path for base in theme.get_search_path()
+                   if (path := Path(base) / "Adwaita/scalable").is_dir()), None)
+    if not source:
+        print("Skipped folders: Adwaita's icons aren't installed")
+        return False
+    dest.mkdir(parents=True, exist_ok=True)
+    changed = False
+    for path in (*source.glob("places/*.svg"), source / "mimetypes/inode-directory.svg"):
+        svg = path.read_text(encoding="utf-8") if path.exists() else ""
+        # Servers and the trash have artwork of their own.
+        if "#438de6" not in svg.lower():
+            continue
+        svg = pattern.sub(lambda match: FOLDER_COLORS[match[0].lower()], svg)
+        target = dest / path.name
+        if not target.exists() or target.read_text(encoding="utf-8") != svg:
+            target.write_text(svg, encoding="utf-8")
+            changed = True
+    return changed
+
+
 def build(theme_name=NAME, *, missing_only=False):
     root = Path(GLib.get_user_data_dir()) / "icons" / theme_name
     # Always read original artwork, including when regenerating an active theme.
     theme = Gtk.IconTheme.new()
     theme.set_search_path(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).get_search_path())
     theme.set_theme_name("Adwaita")
+    folders_changed = build_folders(theme, theme_name)
     names = set(CONTROLS)
     for app in Gio.AppInfo.get_all():
         shown = app.should_show()
@@ -197,7 +229,7 @@ def build(theme_name=NAME, *, missing_only=False):
     dest.mkdir(parents=True, exist_ok=True)
     if missing_only:
         names = {name for name in names if not (dest / f"{name}.png").exists()}
-        if not names and (root / "index.theme").exists():
+        if not names and not folders_changed and (root / "index.theme").exists():
             return
     base = tile(theme_name)
     ink, control_ink, light_ink = (gradient(stops, 0) for stops in (*STYLES[theme_name][2:], TEAL_INK))
@@ -222,9 +254,9 @@ def build(theme_name=NAME, *, missing_only=False):
 
     (root / "index.theme").write_text(f"""[Icon Theme]
 Name={theme_name.replace('-', ' ')}
-Comment=Veme application icons
+Comment=Veme application and folder icons
 Inherits=Adwaita,hicolor
-Directories=256x256/apps
+Directories=256x256/apps,scalable/places
 
 [256x256/apps]
 Size=256
@@ -232,6 +264,13 @@ Type=Scalable
 MinSize=16
 MaxSize=512
 Context=Applications
+
+[scalable/places]
+Size=128
+Type=Scalable
+MinSize=8
+MaxSize=512
+Context=Places
 """)
     os.utime(root, None)
     print(f"Generated {count}/{len(names)} icons in {root}")
