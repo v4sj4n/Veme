@@ -1,5 +1,6 @@
 """Generate Veme's app tiles from installed desktop launchers."""
 import argparse
+import os
 from pathlib import Path
 from io import BytesIO
 
@@ -12,6 +13,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 NAME = "Veme-Aqua"
 DARK = "Veme-Dark"
 SIZE = 512
+# Dock controls are bare glyphs, so they stand apart from the app tiles.
+CONTROLS = {"veme-show-apps", "user-trash", "user-trash-full"}
+CONTROL_SCALE = 1.25
 # Some launchers have no usable artwork or share the same full-color logo.
 ALTERNATES = {
     "hwloc": "network-wired-symbolic",
@@ -85,13 +89,34 @@ def vim_glyph():
 def app_grid():
     mask = Image.new("L", (300, 300))
     draw = ImageDraw.Draw(mask)
-    for x in (0, 112, 224):
-        for y in (0, 112, 224):
-            draw.ellipse((x, y, x + 75, y + 75), fill=255)
+    for x, y in [(0, 0), (0, 166), (166, 166)]:
+        draw.rounded_rectangle((x, y, x + 133, y + 133), radius=33, fill=255)
+    draw.ellipse((166, 0, 299, 133), fill=255)
+    return mask
+
+
+def trash_glyph(full):
+    mask = Image.new("L", (300, 320))
+    draw = ImageDraw.Draw(mask)
+    if full:
+        # Two sheets above the rim, visible even at small dock sizes.
+        draw.polygon([(49, 84), (70, 5), (176, 32), (162, 84)], fill=255)
+        draw.polygon([(137, 84), (121, 44), (229, 2), (260, 84)], fill=255)
+    draw.rounded_rectangle((12, 98, 288, 126), radius=14, fill=255)
+    draw.polygon([(35, 118), (265, 118), (244, 295), (56, 295)], fill=255)
+    draw.rounded_rectangle((56, 257, 244, 316), radius=23, fill=255)
+    if full:
+        for x in (112, 166):
+            draw.rounded_rectangle((x, 159, x + 22, 272), radius=11, fill=0)
+    else:
+        draw.polygon([(70, 126), (230, 126), (211, 282), (89, 282)], fill=0)
+        return mask.crop((0, 98, 300, 317))
     return mask
 
 
 def glyph(theme, name):
+    if name in {"user-trash", "user-trash-full"}:
+        return trash_glyph(name == "user-trash-full")
     if name == "veme-show-apps":
         return app_grid()
     if name == "gvim":
@@ -121,7 +146,7 @@ def glyph(theme, name):
         mask = mask.filter(ImageFilter.MaxFilter(5))
     elif name == "opencode":
         mask = ImageChops.multiply(alpha, light.point(lambda x: (x - 145) * 4))
-    elif name in {"slack", "brave-desktop"}:
+    elif name in {"slack", "brave-desktop", "spotify", "com.spotify.Client"}:
         mask = ImageChops.multiply(alpha, image.convert("HSV").getchannel("S").point(lambda x: x * 2))
     else:
         # Keep interior detail for multicolor artwork without a symbolic variant.
@@ -133,32 +158,38 @@ def glyph(theme, name):
     return ImageOps.contain(mask.crop(bounds), (extent, extent), Image.Resampling.LANCZOS)
 
 
-def build(theme_name=NAME):
+def build(theme_name=NAME, *, missing_only=False):
     dark = theme_name == DARK
     root = Path(GLib.get_user_data_dir()) / "icons" / theme_name
     # Always read original artwork, including when regenerating an active theme.
     theme = Gtk.IconTheme.new()
     theme.set_search_path(Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).get_search_path())
     theme.set_theme_name("Adwaita")
-    names = {"veme-show-apps", "user-trash", "user-trash-full"}
+    names = set(CONTROLS)
     for app in Gio.AppInfo.get_all():
-        if not app.should_show():
-            continue
+        shown = app.should_show()
         icon = app.get_icon()
         if not isinstance(icon, Gio.ThemedIcon):
-            print(f"Skipped {app.get_name()} (no theme icon)")
+            if shown:
+                print(f"Skipped {app.get_name()} (no theme icon)")
             continue
         name = icon.get_names()[0]
+        # Hidden launchers still own windows, such as extension preferences.
+        # Leave their generic names alone because other apps use those icons.
+        if not shown and "." not in name:
+            continue
         if name and "/" not in name and not name.endswith("-symbolic"):
             names.add(name)
 
     dest = root / "256x256/apps"
     dest.mkdir(parents=True, exist_ok=True)
+    if missing_only:
+        names = {name for name in names if not (dest / f"{name}.png").exists()}
+        if not names and (root / "index.theme").exists():
+            return
     base = tile(dark)
-    if dark:
-        ink = gradient([(0, "#d7f2f3"), (307, "#85ced1"), (SIZE, "#65b6bc")], 0)
-    else:
-        ink = gradient([(0, "#234a4d"), (SIZE, "#0b2022")], 0)
+    light = gradient([(0, "#d7f2f3"), (307, "#85ced1"), (SIZE, "#65b6bc")], 0)
+    ink = light if dark else gradient([(0, "#234a4d"), (SIZE, "#0b2022")], 0)
     count = 0
     for name in sorted(names):
         try:
@@ -166,9 +197,13 @@ def build(theme_name=NAME):
         except (GLib.Error, ValueError, OSError) as error:
             print(f"Skipped {name}: {error}")
             continue
-        icon = base.copy()
+        control = name in CONTROLS
+        if control:
+            mark = ImageOps.scale(mark, CONTROL_SCALE, Image.Resampling.LANCZOS)
+        icon = Image.new("RGBA", base.size) if control else base.copy()
+        fill = light if control else ink
         x, y = (SIZE - mark.width) // 2, (SIZE - mark.height) // 2
-        icon.paste(ink.crop((x, y, x + mark.width, y + mark.height)), (x, y), mark)
+        icon.paste(fill.crop((x, y, x + mark.width, y + mark.height)), (x, y), mark)
         icon.resize((256, 256), Image.Resampling.LANCZOS).save(dest / f"{name}.png")
         count += 1
 
@@ -185,6 +220,7 @@ MinSize=16
 MaxSize=512
 Context=Applications
 """)
+    os.utime(root, None)
     print(f"Generated {count}/{len(names)} icons in {root}")
 
 
@@ -192,7 +228,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Select the generated theme in GNOME")
     parser.add_argument("--dark", action="store_true", help="Use dark tiles with aqua glyphs")
+    parser.add_argument("--sync", action="store_true", help="Fill missing icons in both installed styles")
     args = parser.parse_args()
+    if args.sync:
+        for style in (NAME, DARK):
+            if (Path(GLib.get_user_data_dir()) / "icons" / style / "index.theme").exists():
+                build(style, missing_only=True)
+        raise SystemExit
     selected = DARK if args.dark else NAME
     build(selected)
     if args.apply:

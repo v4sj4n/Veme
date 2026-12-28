@@ -4,7 +4,6 @@
     <key name="autohide" type="b"><default>true</default></key>
     <key name="hide-delay" type="i"><range min="0" max="2000"/><default>380</default></key>
     <key name="magnification" type="i"><range min="0" max="200"/><default>48</default></key>
-    <key name="show-trash" type="b"><default>true</default></key>
     <key name="click-minimize" type="b"><default>true</default></key>
     <key name="minimize-animation" type="b"><default>true</default></key>
     <key name="lamp-effect" type="b"><default>true</default></key>
