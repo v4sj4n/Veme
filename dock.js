@@ -5,8 +5,11 @@ import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {isLight} from './appearance.js';
 
 const scale = () => St.ThemeContext.get_for_stage(global.stage).scale_factor;
+// The bare dock glyphs need dark ink on the light dock.
+const themedGlyph = name => isLight() ? `${name}-light` : name;
 const pointer = Clutter.CursorType.POINTER;
 const motion = () => St.Settings.get().enable_animations &&
     St.Settings.get().reduced_motion !== St.ReducedMotion.REDUCE;
@@ -33,7 +36,7 @@ class DockStyle {
         this.divider = new St.Widget({style_class: 'dash-separator', y_align: Clutter.ActorAlign.CENTER});
         container.add_child(this.divider);
         const trash = new Dash.DashItemContainer();
-        const trashIcon = new St.Icon({icon_name: 'user-trash'});
+        const trashIcon = new St.Icon({icon_name: themedGlyph('user-trash'), fallback_icon_name: 'user-trash'});
         const icon = new St.Bin({style_class: 'overview-icon', child: trashIcon});
         this._trashBase = {icon: trashIcon, iconSize: dash.iconSize};
         const button = new St.Button({style_class: 'overview-tile', child: icon,
@@ -138,7 +141,7 @@ class DockStyle {
         if (base === this.dash._showAppsIcon.icon) {
             // Keep Shell's symbolic grid as the fallback outside Veme themes.
             icon.fallback_icon_name = restore ? null : 'view-app-grid-symbolic';
-            icon.icon_name = restore ? 'view-app-grid-symbolic' : 'veme-show-apps';
+            icon.icon_name = restore ? 'view-app-grid-symbolic' : themedGlyph('veme-show-apps');
         }
         const size = base.iconSize;
         const zoom = restore ? 0 : this.settings.get_int('magnification');
@@ -148,7 +151,9 @@ class DockStyle {
     }
 
     setTrashFull(full) {
-        this._trashBase.icon.icon_name = full ? 'user-trash-full' : 'user-trash';
+        this._trashFull = full;
+        const name = full ? 'user-trash-full' : 'user-trash';
+        this._trashBase.icon.set({icon_name: themedGlyph(name), fallback_icon_name: name});
     }
 
     _refreshTextures() {
@@ -157,6 +162,7 @@ class DockStyle {
     }
 
     update() {
+        this.setTrashFull(this._trashFull ?? false);
         this._refreshTextures();
         for (const [item, {original}] of this._prepared)
             item.child.cursor_type = this.settings.get_boolean('hand-cursor') ? pointer : original;
@@ -304,7 +310,7 @@ class MonitorDock {
     }
 
     update(key) {
-        if (!key || ['magnification', 'hand-cursor'].includes(key))
+        if (!key || ['magnification', 'hand-cursor', 'color-scheme'].includes(key))
             this.style.update();
         this.place();
         this.syncVisibility();
@@ -493,7 +499,7 @@ export class FloatingDock {
     }
 
     update(key) {
-        if (!key || ['magnification', 'hand-cursor'].includes(key))
+        if (!key || ['magnification', 'hand-cursor', 'color-scheme'].includes(key))
             this.overview.update();
         if (!key || key === 'all-displays')
             this._syncMonitors();

@@ -169,17 +169,20 @@ class VemeExtraPanelWidget extends St.Widget {
         this._appsPill = pill;
         this._rightBox.add_child(pill);
 
+        // Notchbar puts its button first in here, so only replace our own.
+        this._appButtons = [];
         const syncVisible = () => syncPillVisibility(pill, true);
         const rebuild = () => {
-            pill.destroy_all_children();
-            for (const container of sourcePill.get_children()) {
-                const button = this._createAppButton(container, syncVisible);
-                if (button)
-                    pill.add_child(button);
-            }
+            this._appButtons.forEach(button => button.destroy());
+            this._appButtons = sourcePill.get_children()
+                .map(container => this._createAppButton(container, syncVisible))
+                .filter(button => button);
+            this._appButtons.forEach(button => pill.add_child(button));
             this.updateCursor();
             syncVisible();
         };
+        pill.connect('child-added', syncVisible);
+        pill.connect('child-removed', syncVisible);
         rebuild();
         sourcePill.connectObject('child-added', rebuild, 'child-removed', rebuild, this);
     }
@@ -253,9 +256,7 @@ class VemeExtraPanelWidget extends St.Widget {
     }
 
     _allButtons() {
-        return this._appsPill
-            ? [...this._staticButtons, ...this._appsPill.get_children()]
-            : this._staticButtons;
+        return [...this._staticButtons, ...this._appButtons ?? []];
     }
 
     updateCursor() {

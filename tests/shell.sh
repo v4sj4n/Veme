@@ -16,6 +16,7 @@ gsettings set org.gnome.shell enabled-extensions "['veme@v4sj4n']"
 gsettings set org.gnome.shell favorite-apps "['org.gnome.Nautilus.desktop', 'org.gnome.Settings.desktop']"
 gsettings set org.gnome.shell.extensions.veme magnification 112
 # Instrument only the staged copy. Wait for asynchronous icon loads between checks.
+sed -i "1i import GLib from 'gi://GLib';" "$ext/extension.js"
 sed -i '/const dock = new FloatingDock/r tests/probe.js' "$ext/extension.js"
 status=0
 timeout 12s dbus-run-session -- gnome-shell --headless --wayland --no-x11 \

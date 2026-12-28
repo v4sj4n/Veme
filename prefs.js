@@ -5,10 +5,31 @@ import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-function addIconChooser(section) {
-    const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+// Veme follows GNOME's own setting, like the Dark Style switch in Quick Settings.
+function addStyleChooser(section, desktop) {
+    const row = new Adw.ComboRow({
+        title: 'Style',
+        subtitle: 'Applies to Veme, GNOME and apps',
+        model: Gtk.StringList.new(['Light', 'Dark']),
+    });
+    const sync = () => {
+        row.selected = desktop.get_string('color-scheme') === 'prefer-dark' ? 1 : 0;
+    };
+    sync();
+    row.connect('notify::selected', () => {
+        const dark = row.selected === 1;
+        if (dark !== (desktop.get_string('color-scheme') === 'prefer-dark'))
+            desktop.set_string('color-scheme', dark ? 'prefer-dark' : 'default');
+    });
+    desktop.connect('changed::color-scheme', sync);
+    section.add(row);
+}
+
+function addIconChooser(section, desktop) {
+    // Veme swaps these two along with the style, so they are one choice here.
+    const pair = () => desktop.get_string('color-scheme') === 'prefer-dark' ? 'Veme-Dark' : 'Veme-Light';
     const themes = [
-        ['Veme-Dark', 'Dark tiles'],
+        ['Veme-Dark', 'Match the style'],
         ['Veme-Aqua', 'Aqua tiles'],
         ['Adwaita', 'Adwaita'],
     ].filter(([id]) => id === 'Adwaita' || GLib.file_test(
@@ -18,11 +39,12 @@ function addIconChooser(section) {
     const row = new Adw.ComboRow({
         title: 'App icon theme',
         subtitle: themes.length === 3 ? 'Applies across GNOME' :
-            'Run python3 install.py --icons to install both Veme styles',
+            'Run python3 install.py --icons to install Veme’s icons',
         model,
     });
     function sync() {
-        const current = desktop.get_string('icon-theme');
+        const theme = desktop.get_string('icon-theme');
+        const current = theme === 'Veme-Light' ? 'Veme-Dark' : theme;
         let index = themes.findIndex(([id]) => id === current);
         if (index < 0) {
             index = themes.length;
@@ -33,7 +55,8 @@ function addIconChooser(section) {
     }
     sync();
     row.connect('notify::selected', () => {
-        const id = themes[row.selected]?.[0];
+        const choice = themes[row.selected]?.[0];
+        const id = choice === 'Veme-Dark' ? pair() : choice;
         if (id && id !== desktop.get_string('icon-theme'))
             desktop.set_string('icon-theme', id);
     });
@@ -67,7 +90,10 @@ export default class VemePreferences extends ExtensionPreferences {
             section.add(row);
             return row;
         }
-        addIconChooser(group('Appearance'));
+        const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const appearance = group('Appearance');
+        addStyleChooser(appearance, desktop);
+        addIconChooser(appearance, desktop);
         const dock = group('Dock');
         toggle(dock, 'desktop-dock', 'Show on desktop', 'The overview always includes the dock');
         toggle(dock, 'autohide', 'Hide automatically', 'Move the pointer to the bottom edge to reveal the dock');

@@ -12,9 +12,22 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 NAME = "Veme-Aqua"
 DARK = "Veme-Dark"
+LIGHT = "Veme-Light"
 SIZE = 512
+AQUA_INK = [(0, "#d7f2f3"), (307, "#85ced1"), (SIZE, "#65b6bc")]
+DEEP_INK = [(0, "#234a4d"), (SIZE, "#0b2022")]
+TEAL_INK = [(0, "#1c7378"), (SIZE, "#0b3739")]
+# Each style: the colors and slant of its tiles, the color of its glyphs, then of its dock controls.
+# Dark and Light follow GNOME's Dark Style; Aqua stays the same.
+STYLES = {
+    NAME: ([(0, "#d7f2f3"), (297, "#85ced1"), (SIZE, "#478e95")], .32, DEEP_INK, AQUA_INK),
+    DARK: ([(0, "#34494a"), (256, "#1b292a"), (SIZE, "#111c1e")], .21, AQUA_INK, AQUA_INK),
+    LIGHT: ([(0, "#e4f3f3"), (256, "#cbe5e6"), (SIZE, "#b1d5d7")], .21, TEAL_INK, TEAL_INK),
+}
 # Dock controls are bare glyphs, so they stand apart from the app tiles.
-CONTROLS = {"veme-show-apps", "user-trash", "user-trash-full"}
+# The -light ones have dark ink in every style, for the light dock.
+CONTROLS = {name + suffix for name in ("veme-show-apps", "user-trash", "user-trash-full")
+            for suffix in ("", "-light")}
 CONTROL_SCALE = 1.25
 # Some launchers have no usable artwork or share the same full-color logo.
 ALTERNATES = {
@@ -35,14 +48,12 @@ def gradient(stops, slant):
         (1, 0, 0, slant, 1 - slant, 0), Image.Resampling.BILINEAR)
 
 
-def tile(dark):
-    if dark:
-        base = gradient([(0, "#34494a"), (256, "#1b292a"), (SIZE, "#111c1e")], .21)
-    else:
-        base = gradient([(0, "#d7f2f3"), (297, "#85ced1"), (SIZE, "#478e95")], .32)
+def tile(style):
+    stops, slant, *_ = STYLES[style]
+    base = gradient(stops, slant)
     shape = Image.new("L", base.size)
     ImageDraw.Draw(shape).rounded_rectangle((16, 14, 495, 493), radius=120, fill=255)
-    if not dark:
+    if style == NAME:
         rim = ImageChops.subtract(shape, ImageChops.offset(shape, 0, 7))
         base.paste("#edffff", mask=rim.point(lambda x: x * .65))
     base.putalpha(shape)
@@ -115,6 +126,8 @@ def trash_glyph(full):
 
 
 def glyph(theme, name):
+    if name in CONTROLS:
+        name = name.removesuffix("-light")
     if name in {"user-trash", "user-trash-full"}:
         return trash_glyph(name == "user-trash-full")
     if name == "veme-show-apps":
@@ -159,7 +172,6 @@ def glyph(theme, name):
 
 
 def build(theme_name=NAME, *, missing_only=False):
-    dark = theme_name == DARK
     root = Path(GLib.get_user_data_dir()) / "icons" / theme_name
     # Always read original artwork, including when regenerating an active theme.
     theme = Gtk.IconTheme.new()
@@ -187,9 +199,8 @@ def build(theme_name=NAME, *, missing_only=False):
         names = {name for name in names if not (dest / f"{name}.png").exists()}
         if not names and (root / "index.theme").exists():
             return
-    base = tile(dark)
-    light = gradient([(0, "#d7f2f3"), (307, "#85ced1"), (SIZE, "#65b6bc")], 0)
-    ink = light if dark else gradient([(0, "#234a4d"), (SIZE, "#0b2022")], 0)
+    base = tile(theme_name)
+    ink, control_ink, light_ink = (gradient(stops, 0) for stops in (*STYLES[theme_name][2:], TEAL_INK))
     count = 0
     for name in sorted(names):
         try:
@@ -201,7 +212,9 @@ def build(theme_name=NAME, *, missing_only=False):
         if control:
             mark = ImageOps.scale(mark, CONTROL_SCALE, Image.Resampling.LANCZOS)
         icon = Image.new("RGBA", base.size) if control else base.copy()
-        fill = light if control else ink
+        fill = ink
+        if control:
+            fill = light_ink if name.endswith("-light") else control_ink
         x, y = (SIZE - mark.width) // 2, (SIZE - mark.height) // 2
         icon.paste(fill.crop((x, y, x + mark.width, y + mark.height)), (x, y), mark)
         icon.resize((256, 256), Image.Resampling.LANCZOS).save(dest / f"{name}.png")
@@ -227,16 +240,18 @@ Context=Applications
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Select the generated theme in GNOME")
-    parser.add_argument("--dark", action="store_true", help="Use dark tiles with aqua glyphs")
-    parser.add_argument("--sync", action="store_true", help="Fill missing icons in both installed styles")
+    parser.add_argument("--dark", dest="style", action="store_const", const=DARK, default=NAME,
+                        help="Use dark tiles with aqua glyphs")
+    parser.add_argument("--light", dest="style", action="store_const", const=LIGHT,
+                        help="Use light tiles with dark teal glyphs")
+    parser.add_argument("--sync", action="store_true", help="Fill missing icons in the installed styles")
     args = parser.parse_args()
     if args.sync:
-        for style in (NAME, DARK):
+        for style in STYLES:
             if (Path(GLib.get_user_data_dir()) / "icons" / style / "index.theme").exists():
                 build(style, missing_only=True)
         raise SystemExit
-    selected = DARK if args.dark else NAME
-    build(selected)
+    build(args.style)
     if args.apply:
-        Gio.Settings.new("org.gnome.desktop.interface").set_string("icon-theme", selected)
+        Gio.Settings.new("org.gnome.desktop.interface").set_string("icon-theme", args.style)
         Gio.Settings.sync()

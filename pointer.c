@@ -114,11 +114,15 @@ static gboolean
 start(gpointer data)
 {
     guint (*major)(void) = dlsym(RTLD_DEFAULT, "gtk_get_major_version");
-    if (!major)
-        return G_SOURCE_REMOVE;
-    /* GTK registers this class when it creates the first widget. */
+    /* GTK registers this class when it creates the first widget. A service such as the file
+     * chooser can run for hours before that, so create the class as soon as GTK 4 is ready. */
+    gboolean (*initialized)(void) = dlsym(RTLD_DEFAULT, "gtk_is_initialized");
+    GType (*widget_type)(void) = dlsym(RTLD_DEFAULT, "gtk_widget_get_type");
+    if (initialized && initialized() && widget_type)
+        g_type_class_ref(widget_type());
     GType type = g_type_from_name("GtkWidget");
-    if (!type || !g_type_class_peek(type)) {
+    /* Scripts, such as GNOME's extension settings, load GTK itself after this first runs. */
+    if (!major || !type || !g_type_class_peek(type)) {
         if (retries-- > 0)
             g_timeout_add(250, start, NULL);
         return G_SOURCE_REMOVE;

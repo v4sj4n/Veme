@@ -1,6 +1,6 @@
 # Veme
 
-A Material 3–inspired dark theme and extension for GNOME Shell 51. Veme pairs Aqua Splash (`#85CED1`) accents, dark aqua-tinted surfaces and Adwaita Sans with a floating dock, compact notifications and optional GTK window controls.
+A Material 3–inspired theme and extension for GNOME Shell 51, in dark and light. Veme pairs Aqua Splash (`#85CED1`) accents, aqua-tinted surfaces and Adwaita Sans with a floating dock, compact notifications and optional GTK window controls.
 
 ![Veme desktop with a pill-shaped top bar, a compact notification, Veme preferences, Calculator and the floating dock](docs/desktop.png)
 
@@ -12,6 +12,7 @@ The [Waves wallpaper](docs/waves.svg) is optional. Installing Veme keeps your cu
 
 ## Features
 
+- Light and dark styles follow GNOME's **Dark Style** switch in Quick Settings, or **Style** in Veme's settings. The top bar, dock, overview, menus and GTK apps change together. Open GTK 3 apps follow as well.
 - The dock reveals at the bottom of your displays (Show on all displays is on by default for both the top bar and dock). Show Apps comes first and Trash last, both as plain glyphs without a tile. Trash changes between empty and filled as you move or restore files.
 - With Show on all displays enabled, app folders and new Files windows open on the display under the pointer. Esc closes the app grid directly when no search or dialog is active.
 - Icons magnify continuously with pointer distance and rise above window previews. No hover tiles or tooltip bubbles.
@@ -32,7 +33,7 @@ python3 install.py --gtk
 
 Log out and back in. Open **Extensions → Veme → Settings** to customize the dock, notifications and cursor.
 
-The installer builds the Shell theme from your installed GNOME resources, selects Adwaita Sans 11 and enables Veme. The `--gtk` option also selects dark mode, sets the right-side controls and links GTK 4 styles under your configuration directory. It stops if those links would replace existing styles. It also needs a C/C++ compiler and `pkg-config` to build `pointer.c` (a small GIO module that sets the hand cursor in GTK apps, since GTK CSS has no cursor property) and `qt_decoration.cpp` (a Qt 6 Wayland decoration plugin that brings traffic lights to Qt apps). They install under `~/.local/lib/veme` and `~/.config/environment.d/60-veme.conf` loads them at login. Apps that draw their own interface, such as Chromium, Electron and Flatpak apps, keep their own cursors. Omit `--gtk` to keep your app theme. Use `--stage-only` to install files without changing desktop settings.
+The installer builds the Shell theme from your installed GNOME resources, selects Adwaita Sans 11 and enables Veme. The `--gtk` option also selects the dark style on the first install, sets the right-side controls and links GTK 4 styles under your configuration directory. It stops if those links would replace existing styles. It also needs a C/C++ compiler and `pkg-config` to build `pointer.c` (a small GIO module that sets the hand cursor in GTK apps, since GTK CSS has no cursor property) and `qt_decoration.cpp` (a Qt 6 Wayland decoration plugin that brings traffic lights to Qt apps). They install under `~/.local/lib/veme` and `~/.config/environment.d/60-veme.conf` loads them at login. Apps that draw their own interface, such as Chromium, Electron and Flatpak apps, keep their own cursors. Omit `--gtk` to keep your app theme. Use `--stage-only` to install files without changing desktop settings.
 
 Re-run the installer after pulling changes or upgrading GNOME Shell. Veme uses Shell internals and targets version 51. Disable conflicting Shell theme and dock extensions if needed.
 
@@ -40,9 +41,9 @@ Re-run the installer after pulling changes or upgrading GNOME Shell. Veme uses S
 
 ![Veme dock preview with Dark tiles above Aqua tiles, including Show Apps and Trash](docs/dock-styles.png)
 
-Run `python3 install.py --icons` in your GNOME session to install both styles.
+Run `python3 install.py --icons` in your GNOME session to install the icon styles.
 This requires Pillow and GTK 4 Python bindings. In **Extensions → Veme → Settings → Appearance**,
-choose **Dark tiles**, **Aqua tiles**, or **Adwaita**. Changes apply across GNOME immediately.
+choose **Match the style** (dark tiles in the dark style, light tiles in the light one), **Aqua tiles**, or **Adwaita**. Changes apply across GNOME immediately.
 
 The generator uses installed symbolic icons where available and adapts full-color
 artwork for other apps. It leaves original assets untouched. Adwaita supplies
@@ -58,7 +59,7 @@ Run `python3 build_icons.py --sync` to check manually, or
 gnome-extensions disable veme@v4sj4n
 ```
 
-If you enabled GTK styling, delete `~/.config/environment.d/60-veme.conf` and remove only the `gtk.css` and `gtk-dark.css` symlinks pointing to Veme in `~/.config/gtk-4.0`. Restore your preferred app theme, font and button layout in GNOME Tweaks, then reopen your apps.
+If you enabled GTK styling, delete `~/.config/environment.d/60-veme.conf` and remove only the `gtk.css` and `gtk-dark.css` symlinks pointing to Veme in `~/.config/gtk-4.0`. The app themes are named `Veme` and `Veme-Light`. Restore your preferred app theme, font and button layout in GNOME Tweaks, then reopen your apps.
 
 ## Tests
 

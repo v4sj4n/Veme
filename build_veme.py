@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""Build Veme, a Material 3 dark theme for GNOME Shell and GTK."""
+"""Build Veme, a Material 3 theme in dark and light for GNOME Shell and GTK."""
 import base64
 import os
 from pathlib import Path
 import re
-import shutil
 
 from gi.repository import Gio
+
+import light_palette
 
 TEMPLATE_DIR = Path(__file__).resolve().parent / "theme"
 GRESOURCE_PATH = "/usr/share/gnome-shell/gnome-shell-theme.gresource"
 RESOURCE_PREFIX = "/org/gnome/shell/theme"
 THEME_NAME = "Veme"
 THEME_DIR = os.path.expanduser(f"~/.local/share/themes/{THEME_NAME}")
+# GTK 3 can't tell light from dark, so light needs a theme name of its own.
+LIGHT_NAME = f"{THEME_NAME}-Light"
+LIGHT_DIR = os.path.expanduser(f"~/.local/share/themes/{LIGHT_NAME}")
 SHELL_DIR = os.path.join(THEME_DIR, "gnome-shell")
 GTK4_DIR = os.path.join(THEME_DIR, "gtk-4.0")
-GTK3_DIR = os.path.join(THEME_DIR, "gtk-3.0")
 
 # Map GNOME's stock surfaces to a low-luminance Aqua Splash tonal palette.
 HEX_MAP = {
@@ -119,39 +122,108 @@ def window_controls(gtk4: bool) -> str:
     return "".join(rules)
 
 
-GTK4_CSS = (TEMPLATE_DIR / "gtk4.css").read_text(encoding="utf-8").replace(
-    "{{WINDOW_CONTROLS}}", window_controls(gtk4=True)
-)
-GTK4_BASE_CSS = (TEMPLATE_DIR / "gtk4_base.css").read_text(encoding="utf-8")
-GTK3_CSS = (TEMPLATE_DIR / "gtk3.css").read_text(encoding="utf-8").replace(
-    "{{WINDOW_CONTROLS}}", window_controls(gtk4=False)
-)
+def template(name: str) -> str:
+    return (TEMPLATE_DIR / name).read_text(encoding="utf-8")
+
+
+def both_schemes(dark: str) -> str:
+    """Add the light counterpart after a stylesheet's dark media block."""
+    return dark + light_palette.veme(dark).replace("(prefers-color-scheme: dark)", "(prefers-color-scheme: light)")
+
+
+def split_dark(css: str) -> tuple[str, str]:
+    """Separate the dark media block from the rules shared by both schemes."""
+    end = css.index("\n}\n") + 3
+    return css[:end], css[end:]
+
+
+_scheme, _shared = split_dark(template("gtk4.css"))
+GTK4_CSS = both_schemes(_scheme) + _shared.replace("{{WINDOW_CONTROLS}}", window_controls(gtk4=True))
+_imports, _base = template("gtk4_base.css").split("\n\n", 1)
+GTK4_BASE_CSS = _imports + "\n\n" + both_schemes(
+    "@media (prefers-color-scheme: dark) {\n" + _base.rstrip() + "\n}\n")
+_gtk3 = template("gtk3.css")
+GTK3_CSS = _gtk3.replace("{{WINDOW_CONTROLS}}", window_controls(gtk4=False))
+GTK3_LIGHT_CSS = light_palette.veme(_gtk3).replace("gtk-contained-dark.css", "gtk-contained.css").replace(
+    "{{WINDOW_CONTROLS}}", window_controls(gtk4=False))
+
+
+def shell_css(raw_css: str) -> str:
+    pattern = re.compile("|".join(re.escape(k) for k in HEX_MAP), re.IGNORECASE)
+    css = pattern.sub(lambda m: HEX_MAP[m.group(0).lower()], raw_css)
+    for pat, repl in RGBA_MAP:
+        css = re.sub(pat, repl, css)
+    return css.rstrip() + "\n" + SHELL_OVERRIDES
+
+
+def shell_light_css(raw_css: str) -> str:
+    return light_palette.stock(raw_css).rstrip() + "\n" + light_palette.veme(SHELL_OVERRIDES)
+
+
+def write(directory: str, name: str, text: str) -> None:
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, name), "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def link(directory: str, name: str, target: str) -> None:
+    path = os.path.join(directory, name)
+    if os.path.lexists(path):
+        os.unlink(path)
+    os.symlink(target, path)
+
+
+def write_gtk(theme_dir: str, name: str, gtk3_css: str) -> None:
+    """Write the GTK parts and index of one selectable theme."""
+    gtk4 = os.path.join(theme_dir, "gtk-4.0")
+    write(gtk4, "gtk.css", GTK4_CSS)
+    link(gtk4, "gtk-dark.css", "gtk.css")
+
+    # Apps can ask GTK 3 for the dark variant of a light theme.
+    gtk3 = os.path.join(theme_dir, "gtk-3.0")
+    write(gtk3, "gtk.css", gtk3_css)
+    if os.path.lexists(os.path.join(gtk3, "gtk-dark.css")):
+        os.unlink(os.path.join(gtk3, "gtk-dark.css"))
+    write(gtk3, "gtk-dark.css", GTK3_CSS)
+    for action, _, _, path in CONTROLS:
+        write(gtk3, f"{action}.svg", control_svg(path))
+
+    # Apps without libadwaita load the selected theme instead of GTK's default,
+    # so it must import the default. GTK prefers this folder over gtk-4.0, which
+    # is also linked as the user stylesheet and must not reset libadwaita.
+    base = os.path.join(theme_dir, "gtk-4.2")
+    for file in ("gtk.css", "gtk-dark.css"):
+        write(base, file, GTK4_BASE_CSS)
+
+    write(theme_dir, "index.theme", f"""[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name={name}
+Comment=Material 3 inspired theme with Aqua Splash accents and traffic-light window controls.
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+Name={name}
+GtkTheme={name}
+MetacityTheme={name}
+IconTheme=Adwaita
+CursorTheme=Adwaita
+""")
+
+    # Link the theme into ~/.themes for legacy tools and Tweaks
+    themes_root = os.path.expanduser("~/.themes")
+    os.makedirs(themes_root, exist_ok=True)
+    link(themes_root, name, theme_dir)
 
 
 def main() -> None:
-    for d in (SHELL_DIR, GTK4_DIR, GTK3_DIR):
-        os.makedirs(d, exist_ok=True)
-
     res = Gio.Resource.load(GRESOURCE_PATH)
     raw_css = res.lookup_data(f"{RESOURCE_PREFIX}/gnome-shell-dark.css", 0).get_data().decode("utf-8")
-
-    hex_pattern = re.compile("|".join(re.escape(k) for k in HEX_MAP), re.IGNORECASE)
-    css = hex_pattern.sub(lambda m: HEX_MAP[m.group(0).lower()], raw_css)
-
-    for pat, repl in RGBA_MAP:
-        css = re.sub(pat, repl, css)
-
-    css = css.rstrip() + "\n" + SHELL_OVERRIDES
-
-    if css.count("{") != css.count("}"):
-        raise ValueError("Unbalanced Shell CSS braces")
-    with open(os.path.join(SHELL_DIR, "gnome-shell.css"), "w", encoding="utf-8") as f:
-        f.write(css)
-
-    dark_link = os.path.join(SHELL_DIR, "gnome-shell-dark.css")
-    if os.path.lexists(dark_link):
-        os.unlink(dark_link)
-    os.symlink("gnome-shell.css", dark_link)
+    for name, css in (("gnome-shell.css", shell_css(raw_css)),
+                      ("gnome-shell-light.css", shell_light_css(raw_css))):
+        if css.count("{") != css.count("}"):
+            raise ValueError(f"Unbalanced braces in {name}")
+        write(SHELL_DIR, name, css)
+    link(SHELL_DIR, "gnome-shell-dark.css", "gnome-shell.css")
 
     for asset in ("calendar-today.svg", "calendar-today-light.svg", "gnome-shell-start.svg", "workspace-placeholder.svg"):
         try:
@@ -161,58 +233,9 @@ def main() -> None:
         except Exception as e:
             print(f"Warning: skipped {asset}: {e}")
 
-    with open(os.path.join(GTK4_DIR, "gtk.css"), "w", encoding="utf-8") as f:
-        f.write(GTK4_CSS)
-    gtk4_dark = os.path.join(GTK4_DIR, "gtk-dark.css")
-    if os.path.lexists(gtk4_dark):
-        os.unlink(gtk4_dark)
-    os.symlink("gtk.css", gtk4_dark)
-
-    with open(os.path.join(GTK3_DIR, "gtk.css"), "w", encoding="utf-8") as f:
-        f.write(GTK3_CSS)
-    gtk3_dark = os.path.join(GTK3_DIR, "gtk-dark.css")
-    if os.path.lexists(gtk3_dark):
-        os.unlink(gtk3_dark)
-    os.symlink("gtk.css", gtk3_dark)
-
-    for action, _, _, path in CONTROLS:
-        with open(os.path.join(GTK3_DIR, f"{action}.svg"), "w", encoding="utf-8") as f:
-            f.write(control_svg(path))
-
-    # Apps without libadwaita load the selected theme instead of GTK's default,
-    # so it must import the default. GTK prefers this folder over gtk-4.0, which
-    # is also linked as the user stylesheet and must not reset libadwaita.
-    base_dir = os.path.join(THEME_DIR, "gtk-4.2")
-    os.makedirs(base_dir, exist_ok=True)
-    for name in ("gtk.css", "gtk-dark.css"):
-        with open(os.path.join(base_dir, name), "w", encoding="utf-8") as f:
-            f.write(GTK4_BASE_CSS)
-
-    index_theme = f"""[Desktop Entry]
-Type=X-GNOME-Metatheme
-Name={THEME_NAME}
-Comment=Veme is a Material 3 inspired dark theme with Aqua Splash accents and traffic-light window controls.
-Encoding=UTF-8
-
-[X-GNOME-Metatheme]
-Name={THEME_NAME}
-GtkTheme={THEME_NAME}
-MetacityTheme={THEME_NAME}
-IconTheme=Adwaita
-CursorTheme=Adwaita
-"""
-    with open(os.path.join(THEME_DIR, "index.theme"), "w", encoding="utf-8") as f:
-        f.write(index_theme)
-
-    # Symlink ~/.themes/Veme -> ~/.local/share/themes/Veme for legacy tools & Tweaks
-    themes_root = os.path.expanduser("~/.themes")
-    os.makedirs(themes_root, exist_ok=True)
-    legacy_link = os.path.join(themes_root, THEME_NAME)
-    if os.path.lexists(legacy_link):
-        os.unlink(legacy_link)
-    os.symlink(THEME_DIR, legacy_link)
-
-    print(f"Built complete {THEME_NAME} theme (Shell + GTK4/libadwaita + GTK3) at {THEME_DIR}")
+    write_gtk(THEME_DIR, THEME_NAME, GTK3_CSS)
+    write_gtk(LIGHT_DIR, LIGHT_NAME, GTK3_LIGHT_CSS)
+    print(f"Built {THEME_NAME} in dark and light (Shell, GTK 4 and GTK 3) at {THEME_DIR}")
 
 
 if __name__ == "__main__":

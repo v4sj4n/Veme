@@ -204,6 +204,7 @@ private:
 
     QList<ButtonKind> m_leftButtons;
     QList<ButtonKind> m_rightButtons{ButtonKind::Close, ButtonKind::Minimize, ButtonKind::Maximize};
+    bool m_dark = true;
     QFont m_titleFont{QStringLiteral("Adwaita Sans"), 11, QFont::Bold};
 
     ButtonKind m_hovered = ButtonKind::None;
@@ -227,6 +228,8 @@ VemeDecoration::VemeDecoration()
                       QStringLiteral("button-layout"));
     readPortalSetting(QStringLiteral("org.gnome.desktop.wm.preferences"),
                       QStringLiteral("titlebar-font"));
+    readPortalSetting(QStringLiteral("org.freedesktop.appearance"),
+                      QStringLiteral("color-scheme"));
 }
 
 void VemeDecoration::ensureWindowFilter()
@@ -260,12 +263,18 @@ void VemeDecoration::readPortalSetting(const QString &ns, const QString &key)
 
 void VemeDecoration::onSettingChanged(const QString &ns, const QString &key, const QDBusVariant &value)
 {
-    if (ns != QLatin1String("org.gnome.desktop.wm.preferences"))
+    const bool appearance = ns == QLatin1String("org.freedesktop.appearance");
+    if (!appearance && ns != QLatin1String("org.gnome.desktop.wm.preferences"))
         return;
     QVariant inner = value.variant();
     while (inner.canConvert<QDBusVariant>() && inner.userType() == qMetaTypeId<QDBusVariant>())
         inner = inner.value<QDBusVariant>().variant();
-    if (key == QLatin1String("button-layout")) {
+    if (appearance) {
+        if (key == QLatin1String("color-scheme")) {
+            m_dark = inner.toUInt() == 1; // 1 prefers dark; 0 and 2 are light.
+            update();
+        }
+    } else if (key == QLatin1String("button-layout")) {
         const QString layout = inner.toString();
         if (!layout.isEmpty()) {
             applyLayout(layout);
@@ -483,16 +492,19 @@ void VemeDecoration::paint(QPaintDevice *device)
 
     // Clip title bar to rounded top corners when floating.
     const QRectF titleBox(vis.left(), vis.top(), vis.width(), kTitlebarHeight);
-    p.fillPath(makeFramePath(titleBox, radius), QColor("#0e1414"));
+    p.fillPath(makeFramePath(titleBox, radius), m_dark ? QColor("#0e1414") : QColor("#eef5f5"));
 
     // Title bar bottom divider (matches Veme's GTK3/GTK4 headerbar border).
-    p.setPen(QPen(QColor(210, 238, 240, 20), 1.0));
+    QColor line = m_dark ? QColor(210, 238, 240) : QColor(13, 66, 69);
+    line.setAlpha(20);
+    p.setPen(QPen(line, 1.0));
     p.drawLine(QPointF(vis.left(), vis.top() + kTitlebarHeight - 0.5),
                QPointF(vis.right(), vis.top() + kTitlebarHeight - 0.5));
 
     // Subtle outer hairline around floating window frame.
     if (floating) {
-        p.setPen(QPen(QColor(210, 238, 240, active ? 32 : 20), 1.0));
+        line.setAlpha(active ? 32 : 20);
+        p.setPen(QPen(line, 1.0));
         p.setBrush(Qt::NoBrush);
         p.drawPath(makeFramePath(vis.adjusted(-0.5, -0.5, 0.5, 0.5), radius + 0.5));
     }
@@ -514,7 +526,10 @@ void VemeDecoration::paint(QPaintDevice *device)
     const QString rawTitle = w->title();
     if (!rawTitle.isEmpty()) {
         p.setFont(m_titleFont);
-        p.setPen(active ? QColor("#e7f2f2") : QColor("#c3d4d5"));
+        if (m_dark)
+            p.setPen(active ? QColor("#e7f2f2") : QColor("#c3d4d5"));
+        else
+            p.setPen(active ? QColor("#10292a") : QColor("#3a5354"));
         const qreal pad = 12.0;
         const qreal availLeft = qMax(vis.left() + pad, leftBound.right() + pad);
         const qreal availRight = qMin(vis.right() - pad, rightBound.left() - pad);
