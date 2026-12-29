@@ -44,6 +44,87 @@ ALTERNATES = {
     "org.gnome.Decibels": "audio-headphones-symbolic",
 }
 
+# DBeaver's one-color beaver, from Simple Icons (CC0). Its launcher artwork has a white tile and a badge.
+DBEAVER = (
+    "M17.1113 0a3.283 3.283 0 0 0-1.746.5508 8.4362 8.4362 0 0 0-2.7481 2.543 6.7216 6.7216 0 0 1-1.3438 "
+    "0c-.3202 0-.7887.209-.5742.9628.2146.7538.798 1.4973.75 1.9239a3.6987 3.6987 0 0 "
+    "0-.0683.8047c-.2979.4714-1.6906 2.743-2.1133 4.5488 0 0 .7957-7.967-1.6446-9.33C5.1828.6406 3.219 "
+    "1.7271 2.5625 3.5233c-1.4027 3.833.6752 9.8253 3.6055 14.6621 2.9302 4.837 5.7128 5.7083 7.6855 "
+    "5.795 3.2985.1443 2.3385-.57 3.5235-.6407 1.1848-.0705 1.0116.6411 2.9843.3653 1.438-.2085 "
+    "1.685-1.1705 "
+    "1.1407-1.6035-.5445-.433-.3626-1.4832.1562-3.7188.5188-2.2356-.224-6.17-.746-7.1836-.522-1.0136-.4643-1.5298.0897-2.5273a6.2125 "
+    "6.2125 0 0 0 .8497-2.5059 3.858 3.858 0 0 0 0-1.043.0703.0703 0 0 0 0-.0214v-.0508s-.3439 "
+    "1.3752-1.0196 1.8691a9.8362 9.8362 0 0 0-.3203.2442c.0673-.2566.3209-1.34-.041-1.9239 0 0-.1508 "
+    "2.4876-1.4766 "
+    "2.6192-1.3258.1315-3.202-1.2243-3.7304-1.7696.0385.21.0682.268.1093.4297.044.1514.0957.2998.1563.4453.1857.5999.3837 "
+    "1.5177.086 2.0918-.4644.911-1.4756 2.313-1.3731 4.3145a8.4896 8.4896 0 0 0 .8027 "
+    "3.5273c.3907.988.4929 1.8995.416 "
+    "2.0567-.0768.1571.027.9613-1.8144-.418-1.8414-1.3792-2.338-2.8066-2.338-2.8066a5.9008 5.9008 0 0 "
+    "0-.3358 2.496 15.5107 15.5107 0 0 0 .7773 3.5606s-2.4149-1.9574-2.543-5.877c-.1217-3.602 "
+    "1.986-7.7686 2.3223-8.4101.0652.1444.1618.2733.2832.375.1214.1016.2645.1743.418.2129 0 "
+    "0-.9392-.5175-.254-2.5254.6854-2.0079 2.0667-3.7942 3.463-4.58a3.9939 3.9939 0 0 1 "
+    "3.871-.1973A3.2807 3.2807 0 0 0 17.377.0059 3.2584 3.2584 0 0 0 17.1113 0Zm-1.3906 1.8652a1.1517 "
+    "1.1517 0 0 0-.2207.0254c-.3523.077-.5402.49-.2969 1a.8232.8232 0 0 1 .0664.3614.8266.8266 0 0 "
+    "1-.0957.3554 4.9858 4.9858 0 0 1 .9102-.7168 4.3949 4.3949 0 0 1 1.2168-.4394 1.4291 1.4291 0 0 "
+    "1-.7246-.2207 1.1402 1.1402 0 0 0-.4922-.3125 1.1424 1.1424 0 0 0-.3633-.0528Zm4.8711.1739c-.5036 "
+    "0-1.1723.1135-1.6875.3164a1.3396 1.3396 0 0 0-.7617.5625c-.2786.6415 1.4175 1.7047 2.0996 "
+    "1.5058.3202-.093.7957-.7883 "
+    "1.0039-1.3945.141-.433.1598-.8185-.0996-.918-.1311-.049-.3258-.0722-.5547-.0722zm.2246 5.33s-.3464 "
+    "1.1811-.5898 1.7168c-.2114.4747-.2786.4357-.4356.4903a4.3875 4.3875 0 0 0 .1758-.664c.0929-.3914 "
+    "0-.4942 0-.4942a4.1717 4.1717 0 0 1-.4629 1.2832 1.0077 1.0077 0 0 "
+    "1-.6406.039c-.2594-.1058-.3047-1.3259-.3047-1.3964a2.5126 2.5126 0 0 0 1.2559-.1915 2.5196 2.5196 0 "
+    "0 0 1.002-.7832Z"
+)
+
+# The classic Vim logo's outlined V and diamond, without the small "im" that blurs in the dock.
+VIM_V = ("M5.59 20.83H3.88L3.62 20.68V3.09H2.38L2.28 2.99V1.82L2.42 1.66H9.79L10 1.88V2.98L9.86 3.16H8.79"
+         "V11.84L17.59 3.16H15.51L15.33 2.97V1.81L15.45 1.69H22.94L23.07 1.83V2.9z")
+VIM = f"""
+    <mask id="v" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28">
+      <rect x="-2" y="-2" width="28" height="28" fill="#fff"/>
+      <path d="{VIM_V}"/>
+    </mask>
+    <g mask="url(#v)">
+      <path d="M12 0L24 12L12 24L0 12z"/>
+      <path d="{VIM_V}" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>"""
+
+# Rounded replacements for thin, fussy or grainy artwork, on a 100 unit canvas.
+DRAWINGS = {
+    # A pin standing in a ring.
+    "org.gnome.Maps": """
+        <path fill-rule="evenodd" d="M50 81C43 71 19 54 19 32a31 31 0 0 1 62 0C81 54 57 71 50 81z
+                                     M50 20a12 12 0 1 0 0 24a12 12 0 1 0 0-24z"/>
+        <path d="M23 69C-1 77 9 95 50 95S101 77 77 69" fill="none" stroke="#000" stroke-width="9"
+              stroke-linecap="round"/>""",
+    # Two beamed notes.
+    "org.gnome.Music": """
+        <path d="M35 76V25L87 14V66" fill="none" stroke="#000" stroke-width="10"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 25L87 14V27L35 38z" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+        <ellipse cx="24" cy="77" rx="16" ry="13.5"/>
+        <ellipse cx="76" cy="67" rx="16" ry="13.5"/>""",
+    # A sun with round rays, and a gap between it and the cloud in front.
+    "org.gnome.Weather": """
+        <defs>
+          <path id="cloud" d="M30 91a16 16 0 0 1-1-32a23 23 0 0 1 43-7a19.5 19.5 0 0 1 7 39z"/>
+          <mask id="gap" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+            <rect x="-10" y="-10" width="120" height="120" fill="#fff"/>
+            <use href="#cloud" stroke="#000" stroke-width="13"/>
+          </mask>
+        </defs>
+        <g mask="url(#gap)">
+          <circle cx="38" cy="37" r="22"/>
+          <path d="M38 5V0M15 14L12 11M6 37H1M61 14L64 11" stroke="#000"
+                stroke-width="9" stroke-linecap="round"/>
+        </g>
+        <use href="#cloud"/>""",
+    # OpenCode's block letter, with the dimmer block inside it.
+    "opencode": """
+        <rect x="18" y="8" width="64" height="84" rx="15" fill="none" stroke="#000" stroke-width="16"/>
+        <path d="M22 46H78V88H22z" opacity=".45"/>""",
+}
+
 
 def gradient(stops, slant):
     ramp = Image.new("RGB", (1, SIZE))
@@ -68,12 +149,16 @@ def tile(style):
 
 
 def load_image(path):
-    loader = GdkPixbuf.PixbufLoader.new()
-    loader.set_size(SIZE, SIZE)
     data = Path(path).read_bytes()
     if path.endswith(".svg"):
         # Firefox ships a symbolic SVG with CSS context colors.
         data = data.replace(b'="context-fill-opacity"', b'="1"').replace(b'="context-fill"', b'="black"')
+    return decode_image(data)
+
+
+def decode_image(data):
+    loader = GdkPixbuf.PixbufLoader.new()
+    loader.set_size(SIZE, SIZE)
     loader.write(data)
     loader.close()
     pixbuf = loader.get_pixbuf()
@@ -92,15 +177,30 @@ def cube(plus):
     return mask
 
 
-def vim_glyph():
-    # The 48px launcher artwork loses its lettering at dock size.
+def svg_glyph(body, view="-5 -5 110 110"):
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}">{body}</svg>'
+    mask = decode_image(svg.encode()).getchannel("A")
+    return ImageOps.contain(mask.crop(mask.getbbox()), (326, 326), Image.Resampling.LANCZOS)
+
+
+def zen_glyph():
+    # The launcher artwork has a tile of its own around these rings.
     mask = Image.new("L", (326, 326))
     draw = ImageDraw.Draw(mask)
-    draw.polygon([(163, 0), (326, 163), (163, 326), (0, 163)], fill=255)
-    draw.polygon([(40, 86), (149, 86), (149, 110), (128, 110),
-                  (128, 197), (206, 110), (184, 110), (184, 86),
-                  (286, 86), (286, 110), (248, 110), (128, 242),
-                  (93, 242), (93, 110), (40, 110)], fill=0)
+    for radius, width in [(163, 30), (109, 23), (62, 17)]:
+        draw.ellipse((163 - radius, 163 - radius, 162 + radius, 162 + radius), outline=255, width=width)
+    return mask
+
+
+def terminal_glyph():
+    # Console's own glyph has square inner corners and a hard-edged cursor.
+    mask = Image.new("L", (326, 282))
+    draw = ImageDraw.Draw(mask)
+    draw.rounded_rectangle((0, 0, 325, 281), radius=92, outline=255, width=30)
+    for line in ([(92, 95), (138, 141), (92, 187)], [(178, 187), (232, 187)]):
+        draw.line(line, fill=255, width=31)
+        for x, y in line:
+            draw.ellipse((x - 15, y - 15, x + 15, y + 15), fill=255)
     return mask
 
 
@@ -139,8 +239,16 @@ def glyph(theme, name):
         return trash_glyph(name == "user-trash-full")
     if name == "veme-show-apps":
         return app_grid()
+    if name in {"dbeaver", "io.dbeaver.DBeaver", "io.dbeaver.DBeaverCommunity"}:
+        return svg_glyph(f'<path d="{DBEAVER}"/>', "0 0 24 24")
     if name == "gvim":
-        return vim_glyph()
+        return svg_glyph(VIM, "0 0 24 24")
+    if name in DRAWINGS:
+        return svg_glyph(DRAWINGS[name])
+    if name in {"zen-browser", "app.zen_browser.zen"}:
+        return zen_glyph()
+    if name == "org.gnome.Console":
+        return terminal_glyph()
     if name in {"vkcube", "vkcubepp"}:
         return cube(name == "vkcubepp")
     symbolic = ALTERNATES.get(name, name + "-symbolic")
@@ -164,8 +272,6 @@ def glyph(theme, name):
         opaque = alpha.point(lambda x: 255 if x == 255 else 0)
         mask = ImageChops.multiply(opaque, light.point(lambda x: (195 - x) * 5))
         mask = mask.filter(ImageFilter.MaxFilter(5))
-    elif name == "opencode":
-        mask = ImageChops.multiply(alpha, light.point(lambda x: (x - 145) * 4))
     elif name in {"slack", "brave-desktop", "spotify", "com.spotify.Client"}:
         mask = ImageChops.multiply(alpha, image.convert("HSV").getchannel("S").point(lambda x: x * 2))
     else:

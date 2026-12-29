@@ -51,6 +51,9 @@ Run `python3 install.py --icons` in your GNOME session to install the icon style
 This requires Pillow and GTK 4 Python bindings. In **Extensions → Veme → Settings → Appearance**,
 choose **Match the style** (dark tiles in the dark style, light tiles in the light one), **Aqua tiles**, or **Adwaita**. Changes apply across GNOME immediately.
 
+DBeaver, Zen, Console, Maps, Music, Weather, OpenCode and Vim have glyphs drawn for Veme in
+`build_icons.py`. The DBeaver mark comes from [Simple Icons](https://simpleicons.org) (CC0).
+
 The generator uses installed symbolic icons where available and adapts full-color
 artwork for other apps. Folders in Files and other apps are Adwaita's, recolored
 in flat aqua. It leaves original assets untouched. Adwaita supplies
